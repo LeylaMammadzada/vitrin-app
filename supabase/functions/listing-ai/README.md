@@ -13,7 +13,7 @@ Açarlar yalnız serverdədir. App-da heç bir gizli açar yoxdur.
 
 ## Qoşmaq
 
-1. Supabase layihəsi yaradılıb, PR #1-in miqrasiyası tətbiq olunub (profiles.kyc_status lazımdır).
+1. PR #1-in miqrasiyası Supabase-də tətbiq olunub (profiles.kyc_status lazımdır).
 2. Açarlar:
    ```bash
    supabase secrets set ANTHROPIC_API_KEY=sk-ant-...      # console.anthropic.com → API Keys
@@ -21,12 +21,8 @@ Açarlar yalnız serverdədir. App-da heç bir gizli açar yoxdur.
    # test zamanı KYC-siz yoxlamaq üçün: supabase secrets set REQUIRE_KYC=false
    ```
 3. `supabase functions deploy listing-ai`
-4. App-da `.env.local`: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` (PR #1 ilə eyni).
-5. `src/services/supabase.ts`-də (PR #1) tokeni ötürmək üçün bir sətir:
-   ```ts
-   import { setAccessTokenProvider } from './listingAi';
-   if (supabase) setAccessTokenProvider(async () => (await supabase.auth.getSession()).data.session?.access_token ?? null);
-   ```
+4. App-da `EXPO_PUBLIC_SUPABASE_URL` və `EXPO_PUBLIC_SUPABASE_ANON_KEY` artıq `.env`-dədir.
+5. Token avtomatik ötürülür: `src/services/listingAi.ts` Supabase sessiyasını oxuyur.
 
 Bunlardan biri yoxdursa app avtomatik demo (mock) nəticə göstərir, axın dayanmır.
 
