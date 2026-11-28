@@ -9,6 +9,8 @@
  * Test üçün: istənilən düzgün +994 nömrə, kod həmişə 123456.
  */
 
+/** Backend qoşulana qədər true: sınaq kodları ekranda göstərilir */
+export const MOCK_MODE = true;
 export const MOCK_OTP = '123456';
 export const OTP_RESEND_SECONDS = 60;
 

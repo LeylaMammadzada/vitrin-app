@@ -1,4 +1,4 @@
-import { StyleSheet, View, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Image as ImageIcon } from 'lucide-react-native';
 import { radius } from '@/theme';
 
@@ -6,7 +6,7 @@ import { radius } from '@/theme';
  * Mock şəkil yer tutucusu (Figma-dakı kimi yumşaq qradiyent əvəzinə iki tonlu fon).
  * Backend qoşulanda expo-image ilə real şəkil gələcək.
  */
-export function ProductImage({ tint, style, iconSize = 28 }: { tint: [string, string]; style?: ViewStyle; iconSize?: number }) {
+export function ProductImage({ tint, style, iconSize = 28 }: { tint: [string, string]; style?: StyleProp<ViewStyle>; iconSize?: number }) {
   return (
     <View style={[styles.wrap, { backgroundColor: tint[1] }, style]}>
       <View style={[styles.glow, { backgroundColor: tint[0] }]} />

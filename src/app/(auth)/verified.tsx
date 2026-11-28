@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { goHome } from '@/navigation';
 import { Check } from 'lucide-react-native';
 import { Badge, Button, Screen, Text } from '@/components';
 import { formatAzPhone } from '@/services/auth';
@@ -13,8 +13,8 @@ export default function Verified() {
     <Screen
       footer={
         <>
-          <Button label="Satmağa başla" onPress={() => router.replace('/(tabs)/sell')} testID="start-selling" />
-          <Button label="Vitrinə bax" variant="ghost" onPress={() => router.replace('/(tabs)')} />
+          <Button label="Satmağa başla" onPress={() => goHome('/(tabs)/sell')} testID="start-selling" />
+          <Button label="Vitrinə bax" variant="ghost" onPress={() => goHome()} />
         </>
       }
       contentStyle={{ alignItems: 'center', justifyContent: 'center' }}

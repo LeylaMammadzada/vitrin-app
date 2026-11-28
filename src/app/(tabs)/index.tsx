@@ -48,10 +48,11 @@ export default function Home() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bloggerScroll} contentContainerStyle={styles.bloggerRow}>
         {bloggers.map((b) => (
-          <View key={b.id} style={styles.blogger}>
+          <Pressable key={b.id} style={styles.blogger} testID={`blogger-${b.handle}`}
+            onPress={() => router.push({ pathname: '/store/[handle]', params: { handle: b.handle } })}>
             <View style={styles.ring}><ProductImage tint={b.tint} iconSize={0} style={styles.avatar} /></View>
             <Text variant="caption" numberOfLines={1}>{b.handle}</Text>
-          </View>
+          </Pressable>
         ))}
       </ScrollView>
 

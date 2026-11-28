@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { goHome } from '@/navigation';
 import { router } from 'expo-router';
 import { IdCard, Zap } from 'lucide-react-native';
 import { Badge, Button, CheckList, NavBar, Screen, Text } from '@/components';
@@ -29,7 +30,7 @@ export default function KycChoice() {
             Məlumatlarınız şifrələnir və yalnız yoxlama üçün istifadə olunur.
           </Text>
           <Button label="Davam et" onPress={next} testID="kyc-continue" />
-          <Pressable onPress={() => router.replace('/(tabs)')} style={{ alignItems: 'center', paddingVertical: 4 }} hitSlop={8}>
+          <Pressable onPress={() => goHome()} style={{ alignItems: 'center', paddingVertical: 4 }} hitSlop={8}>
             <Text variant="captionMedium" color={colors.text.secondary}>Sonra · əvvəlcə alış-veriş edim</Text>
           </Pressable>
         </>

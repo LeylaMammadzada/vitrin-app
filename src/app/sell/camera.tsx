@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Smartphone, Shirt, Package } from 'lucide-react-native';
+import { NavBar, Screen, Text } from '@/components';
+import { colors, radius } from '@/theme';
+
+type Kind = 'clothing' | 'tech' | 'other';
+const kinds: { id: Kind; label: string }[] = [{ id: 'clothing', label: 'Geyim' }, { id: 'tech', label: 'Telefon' }, { id: 'other', label: 'Digər' }];
+const shots: Record<Kind, string[]> = {
+  tech: ['Ön', 'Arxa', 'Yanlar', 'Ekran'],
+  clothing: ['Ön', 'Arxa', 'Etiket', 'Detal'],
+  other: ['Ön', 'Arxa', 'Detal', 'Ölçü'],
+};
+const icons = { tech: Smartphone, clothing: Shirt, other: Package };
+
+/** 16 · Kamera + AI çərçivəsi (Sprint 2: UI simulyasiyası; expo-camera sonra) */
+export default function CameraScreen() {
+  const [kind, setKind] = useState<Kind>('tech');
+  const [taken, setTaken] = useState(0);
+  const list = shots[kind];
+  const Icon = icons[kind];
+  const done = taken >= list.length;
+
+  function shoot() {
+    if (done) return;
+    const n = taken + 1;
+    setTaken(n);
+    if (n >= list.length) setTimeout(() => router.replace({ pathname: '/sell/processing', params: { kind } }), 350);
+  }
+
+  return (
+    <Screen dark scroll={false} header={<NavBar title={`${Math.min(taken + 1, list.length)} / ${list.length}`} dark />}>
+      <View style={styles.kinds}>
+        {kinds.map((k) => (
+          <Pressable key={k.id} onPress={() => { setKind(k.id); setTaken(0); }} style={[styles.kind, k.id === kind && styles.kindOn]}>
+            <Text variant="captionMedium" color={k.id === kind ? colors.brand.ink : 'rgba(255,255,255,0.7)'}>{k.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <View style={styles.viewfinder}>
+        <View style={styles.frame}>
+          <Icon size={72} color="rgba(255,255,255,0.3)" strokeWidth={1.2} />
+        </View>
+        <View style={styles.hint}>
+          <Text variant="captionMedium" color={colors.text.inverse}>{done ? 'Hazırdır' : `${list[taken]} tərəf · məhsulu çərçivəyə salın`}</Text>
+        </View>
+      </View>
+
+      <View style={styles.thumbs}>
+        {list.map((l, i) => (
+          <View key={l} style={[styles.thumb, i < taken && styles.thumbDone, i === taken && styles.thumbNext]}>
+            <Text variant="micro" color={i < taken ? colors.brand.ink : 'rgba(255,255,255,0.7)'}>{l}</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={styles.shutterRow}>
+        <Pressable onPress={shoot} accessibilityLabel="Şəkil çək" testID="shutter" style={({ pressed }) => [styles.shutter, pressed && { transform: [{ scale: 0.94 }] }]}>
+          <View style={styles.shutterInner} />
+        </Pressable>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  kinds: { flexDirection: 'row', gap: 8, justifyContent: 'center', marginTop: 4 },
+  kind: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: radius.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
+  kindOn: { backgroundColor: colors.text.inverse, borderColor: colors.text.inverse },
+  viewfinder: { flex: 1, marginTop: 16, alignItems: 'center', justifyContent: 'center' },
+  frame: { width: '78%', aspectRatio: 4 / 5, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.brand.gold, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  hint: { marginTop: 14, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.12)' },
+  thumbs: { flexDirection: 'row', gap: 8, justifyContent: 'center', marginTop: 12 },
+  thumb: { width: 56, height: 56, borderRadius: radius.sm, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
+  thumbDone: { backgroundColor: colors.brand.emeraldSoft, borderColor: colors.brand.emeraldSoft },
+  thumbNext: { borderColor: colors.text.inverse, borderWidth: 2 },
+  shutterRow: { alignItems: 'center', paddingVertical: 20 },
+  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 4, borderColor: colors.text.inverse, alignItems: 'center', justifyContent: 'center' },
+  shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.text.inverse },
+});

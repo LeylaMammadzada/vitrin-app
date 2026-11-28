@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, NavBar, OtpInput, Screen, Text } from '@/components';
-import { maskAzPhone, OTP_RESEND_SECONDS, sendOtp, verifyOtp } from '@/services/auth';
+import { MOCK_MODE, maskAzPhone, OTP_RESEND_SECONDS, sendOtp, verifyOtp } from '@/services/auth';
 import { useSession } from '@/store/session';
 import { colors } from '@/theme';
 
@@ -70,7 +70,7 @@ export default function OtpScreen() {
         )}
       </View>
 
-      {__DEV__ ? (
+      {MOCK_MODE ? (
         <Text variant="caption" color={colors.text.tertiary} style={{ marginTop: 24 }}>Test rejimi: kod 123456</Text>
       ) : null}
     </Screen>
