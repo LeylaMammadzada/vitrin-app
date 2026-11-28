@@ -28,7 +28,7 @@ export default function OrderStatus() {
         : (
           <>
             <Button label="Məhsulu qəbul edirəm" variant="emerald" onPress={() => setAccepted(true)} testID="accept" />
-            <Button label="Problem var" variant="ghost" />
+            <Button label="Problem var" variant="ghost" onPress={() => router.push({ pathname: '/order/dispute', params: { id: p.id } })} testID="problem" />
           </>
         )}>
       <View style={styles.item}>

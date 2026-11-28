@@ -32,7 +32,7 @@ export default function ProductScreen() {
       header={<NavBar right={<IconButton label="Paylaş"><Share2 size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton>} />}
       footer={
         <View style={styles.actions}>
-          <IconButton label="Satıcıya yaz"><MessageCircle size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+          <IconButton label="Satıcıya yaz" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: 'c1' } })}><MessageCircle size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
           <View style={{ flex: 1 }}>
             <Button label="Al · pul qorunur" variant="emerald" testID="buy"
               onPress={() => router.push({ pathname: '/checkout/[id]', params: { id: p.id } })} />
