@@ -4,12 +4,13 @@ import { router } from 'expo-router';
 import { Zap } from 'lucide-react-native';
 import { Button, CheckList, InfoBox, NavBar, Screen, Text } from '@/components';
 import { useSession } from '@/store/session';
+import { kycFlow } from '@/services/kyc';
 import { colors, radius } from '@/theme';
 
 /**
  * SİMA ilə doğrulama (keçid ekranı).
  * Real inteqrasiya: SİMA tətbiqinə deep link → geri qayıdış (callback) → backend yoxlayır.
- * Sprint 1-də bu, simulyasiyadır.
+ * SİMA müqaviləsi olana qədər simulyasiyadır: backend varsa müraciət admin növbəsinə düşür.
  */
 export default function SimaScreen() {
   const { setKycStatus } = useSession();
@@ -19,6 +20,7 @@ export default function SimaScreen() {
     setLoading(true);
     await new Promise((r) => setTimeout(r, 1200));
     setLoading(false);
+    if (kycFlow.target === 'remote') { setKycStatus('pending'); router.replace('/kyc-pending'); return; }
     setKycStatus('verified');
     router.replace('/verified');
   }
