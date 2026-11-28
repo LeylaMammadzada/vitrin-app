@@ -1,17 +1,36 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AtSign, Camera, ChevronRight, Images, Sparkles } from 'lucide-react-native';
 import { InfoBox, Screen, Text } from '@/components';
 import { colors, radius, shadow } from '@/theme';
+import { MAX_PHOTOS, pickFromGallery } from '@/services/photos';
+import { listingDraft } from '@/store/listingDraft';
 
-const options = [
-  { id: 'camera', title: 'Şəkil çək', text: 'Ən yaxşı nəticə: AI çərçivəsi ilə', Icon: Camera, primary: true, go: () => router.push('/sell/camera') },
-  { id: 'gallery', title: 'Qalereyadan seç', text: '8 şəklə qədər', Icon: Images, go: () => router.push({ pathname: '/sell/processing', params: { kind: 'clothing' } }) },
-  { id: 'instagram', title: 'Instagram-dan idxal et', text: 'Postlarınızı bir anda elana çevirin', Icon: AtSign, go: () => router.push('/sell/instagram') },
-];
+/** Qalereya: şəkilləri seç → 4:5 standart → AI (növü AI özü təyin edir) */
+async function fromGallery(setBusy: (b: boolean) => void) {
+  setBusy(true);
+  try {
+    const photos = await pickFromGallery(MAX_PHOTOS);
+    if (!photos.length) return;
+    listingDraft.reset();
+    photos.forEach(listingDraft.addPhoto);
+    router.push('/sell/processing');
+  } catch (e) {
+    console.warn('gallery', e);
+  } finally {
+    setBusy(false);
+  }
+}
 
 /** 15 · Elan yarat: necə satmaq istəyirsiniz? */
 export default function SellStart() {
+  const [busy, setBusy] = useState(false);
+  const options = [
+    { id: 'camera', title: 'Şəkil çək', text: 'Ən yaxşı nəticə: AI çərçivəsi ilə', Icon: Camera, primary: true, go: () => router.push('/sell/camera') },
+    { id: 'gallery', title: 'Qalereyadan seç', text: `${MAX_PHOTOS} şəklə qədər`, Icon: Images, go: () => fromGallery(setBusy) },
+    { id: 'instagram', title: 'Instagram-dan idxal et', text: 'Postlarınızı bir anda elana çevirin', Icon: AtSign, go: () => router.push('/sell/instagram') },
+  ];
   return (
     <Screen edges={['top']}>
       <Text variant="h24" style={{ marginTop: 16 }}>Nə satırsınız?</Text>
@@ -21,7 +40,7 @@ export default function SellStart() {
 
       <View style={{ gap: 12, marginTop: 24 }}>
         {options.map((o) => (
-          <Pressable key={o.id} testID={`sell-${o.id}`} onPress={o.go} style={[styles.card, o.primary && styles.primary]}>
+          <Pressable key={o.id} testID={`sell-${o.id}`} onPress={o.go} disabled={busy} style={[styles.card, o.primary && styles.primary]}>
             <View style={[styles.icon, o.primary && styles.iconPrimary]}>
               <o.Icon size={24} color={o.primary ? colors.brand.ink : colors.text.primary} strokeWidth={1.8} />
             </View>
@@ -29,7 +48,7 @@ export default function SellStart() {
               <Text variant="title" color={o.primary ? colors.text.inverse : colors.text.primary}>{o.title}</Text>
               <Text variant="caption" color={o.primary ? 'rgba(255,255,255,0.7)' : colors.text.secondary}>{o.text}</Text>
             </View>
-            <ChevronRight size={20} color={o.primary ? colors.text.inverse : colors.text.tertiary} strokeWidth={1.8} />
+            {o.id === 'gallery' && busy ? <ActivityIndicator color={colors.text.tertiary} /> : <ChevronRight size={20} color={o.primary ? colors.text.inverse : colors.text.tertiary} strokeWidth={1.8} />}
           </Pressable>
         ))}
       </View>

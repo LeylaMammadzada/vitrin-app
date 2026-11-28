@@ -1,48 +1,75 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { NavBar, ProductImage, Screen, Text } from '@/components';
+import { analyzeListing } from '@/services/listingAi';
+import { listingDraft, useListingDraft } from '@/store/listingDraft';
 import { colors, radius } from '@/theme';
 
-/** 17 · AI işləyir (simulyasiya: real AI backend-də olacaq) */
+/**
+ * 17 · AI işləyir.
+ * Serverə bir sorğu gedir (fon + işıq + tanıma + təsvir). Cavab gələnə qədər
+ * irəliləyiş 90%-ə qədər yavaş-yavaş artır, cavabla 100% olur.
+ */
 export default function Processing() {
-  const { kind = 'tech' } = useLocalSearchParams<{ kind?: string }>();
-  const steps = [
-    'Fon təmizləndi',
-    'Şəkillər 4:5 formatına salındı',
-    `Məhsul tanınır: ${kind === 'tech' ? 'iPhone 15 Pro' : kind === 'clothing' ? 'Kətan pencək' : 'Məhsul'}`,
-    'Təsvir və qiymət təklifi',
-  ];
+  const draft = useListingDraft();
   const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState<string | null>(null);
+  const started = useRef(false);
 
   useEffect(() => {
-    const t = setInterval(() => setProgress((p) => Math.min(100, p + 4)), 90);
+    const t = setInterval(() => setProgress((p) => (p < 90 ? p + 3 : p)), 120);
     return () => clearInterval(t);
   }, []);
 
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const { photos, kindHint } = listingDraft.get();
+    analyzeListing(photos, kindHint).then((r) => {
+      listingDraft.update({ ai: r.listing, processed: r.processed, source: r.source, background: r.background });
+      setResult(r.listing.title);
+      setProgress(100);
+    });
+  }, []);
+
+  useEffect(() => {
     if (progress >= 100) {
-      const t = setTimeout(() => router.replace({ pathname: '/sell/review', params: { kind } }), 400);
+      const t = setTimeout(() => router.replace('/sell/review'), 600);
       return () => clearTimeout(t);
     }
-  }, [progress, kind]);
+  }, [progress]);
 
-  const doneCount = Math.floor(progress / 25);
+  const steps = [
+    'Şəkillər 4:5 formatına salındı',
+    'Fon təmizlənir, işıq düzəldilir',
+    result ? `Məhsul tanındı: ${result}` : 'Məhsul tanınır',
+    'Təsvir və qiymət təklifi',
+  ];
+  const doneCount = progress >= 100 ? 4 : Math.min(3, 1 + Math.floor(progress / 35));
+  const before = draft.photos[0];
+  const after = draft.processed?.[0];
 
   return (
     <Screen header={<NavBar title="AI elanı hazırlayır" />}>
       <View style={styles.compare}>
         <View style={{ flex: 1, gap: 6 }}>
-          <View style={[styles.before]}>
-            <View style={styles.clutter1} /><View style={styles.clutter2} />
-            <ProductImage tint={['#B7C3DD', '#D9D3C8']} iconSize={28} style={styles.item} />
+          <View style={styles.before}>
+            {before ? <Image source={{ uri: before.uri }} style={StyleSheet.absoluteFill} /> : (
+              <>
+                <View style={styles.clutter1} /><View style={styles.clutter2} />
+                <ProductImage tint={['#B7C3DD', '#D9D3C8']} iconSize={28} style={styles.item} />
+              </>
+            )}
           </View>
           <Text variant="caption" color={colors.text.secondary} align="center">Əvvəl</Text>
         </View>
         <View style={{ flex: 1, gap: 6 }}>
           <View style={styles.after}>
-            <ProductImage tint={['#B7C3DD', '#F2EFEA']} iconSize={28} style={styles.item} />
+            {after ? <Image source={{ uri: after.uri }} style={StyleSheet.absoluteFill} />
+              : before && progress >= 100 ? <Image source={{ uri: before.uri }} style={StyleSheet.absoluteFill} />
+              : <ProductImage tint={['#B7C3DD', '#F2EFEA']} iconSize={28} style={styles.item} />}
           </View>
           <Text variant="caption" color={colors.text.secondary} align="center">Sonra</Text>
         </View>
@@ -59,7 +86,7 @@ export default function Processing() {
           const done = i < doneCount;
           const active = i === doneCount;
           return (
-            <View key={s} style={styles.step}>
+            <View key={i} style={styles.step}>
               <View style={[styles.stepDot, done && styles.stepDone, active && styles.stepActive]}>
                 {done ? <Check size={12} color={colors.text.inverse} strokeWidth={3} /> : null}
               </View>
@@ -68,7 +95,7 @@ export default function Processing() {
           );
         })}
       </View>
-      <Text variant="caption" color={colors.text.tertiary} style={{ marginTop: 20 }}>Adətən 10 saniyədən az çəkir</Text>
+      <Text variant="caption" color={colors.text.tertiary} style={{ marginTop: 20 }}>Adətən 10–20 saniyə çəkir</Text>
     </Screen>
   );
 }
@@ -76,7 +103,7 @@ export default function Processing() {
 const styles = StyleSheet.create({
   compare: { flexDirection: 'row', gap: 12, marginTop: 8 },
   before: { aspectRatio: 4 / 5, borderRadius: radius.lg, backgroundColor: '#8E8478', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  after: { aspectRatio: 4 / 5, borderRadius: radius.lg, backgroundColor: colors.bg.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border.default },
+  after: { aspectRatio: 4 / 5, borderRadius: radius.lg, backgroundColor: colors.bg.surface, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border.default },
   clutter1: { position: 'absolute', width: 90, height: 60, backgroundColor: '#6F675D', top: 10, left: -10, transform: [{ rotate: '12deg' }] },
   clutter2: { position: 'absolute', width: 70, height: 70, borderRadius: 35, backgroundColor: '#A39A8E', bottom: -10, right: -10 },
   item: { width: '62%', aspectRatio: 0.55, borderRadius: radius.md },

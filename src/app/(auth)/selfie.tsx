@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ScanFace } from 'lucide-react-native';
 import { Button, CheckList, NavBar, Screen, Stepper, Text } from '@/components';
 import { useSession } from '@/store/session';
+import { CameraHandle, CameraSurface } from '@/components/CameraSurface';
+import { kycCaptures } from '@/services/kyc';
 import { colors } from '@/theme';
 
-/** 06 · Selfie (UI; kamera + canlılıq yoxlaması KYC provayderinin SDK-sı ilə) */
+/**
+ * 06 · Selfie (expo-camera, ön kamera).
+ * Canlılıq (liveness) yoxlaması KYC provayderində olacaq; hələlik təsdiq mock-dur.
+ */
 export default function SelfieScreen() {
   const { setKycStatus } = useSession();
   const [loading, setLoading] = useState(false);
+  const cam = useRef<CameraHandle>(null);
 
   async function capture() {
     setLoading(true);
+    kycCaptures.set('selfie', (await cam.current?.capture()) ?? null);
     await new Promise((r) => setTimeout(r, 1200));
     setLoading(false);
     setKycStatus('verified');
@@ -26,7 +33,9 @@ export default function SelfieScreen() {
       <Text variant="h24" color={colors.text.inverse} style={{ marginTop: 6 }}>Üzünüzü ovala yerləşdirin</Text>
 
       <View style={styles.ovalWrap}>
-        <View style={styles.oval}><ScanFace size={64} color="rgba(255,255,255,0.35)" strokeWidth={1.3} /></View>
+        <CameraSurface ref={cam} facing="front" style={styles.cam}>
+          <View style={styles.oval} pointerEvents="none"><ScanFace size={64} color="rgba(255,255,255,0.25)" strokeWidth={1.3} /></View>
+        </CameraSurface>
       </View>
 
       <CheckList color={colors.text.inverse} textColor="rgba(255,255,255,0.8)"
@@ -37,5 +46,6 @@ export default function SelfieScreen() {
 
 const styles = StyleSheet.create({
   ovalWrap: { alignItems: 'center', marginVertical: 28 },
+  cam: { width: 240, height: 310, borderRadius: 155 },
   oval: { width: 220, height: 290, borderRadius: 145, borderWidth: 3, borderColor: colors.text.inverse, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
 });
