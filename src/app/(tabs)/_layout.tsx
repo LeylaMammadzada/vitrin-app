@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Tabs } from 'expo-router/tabs';
 import { House, MessageCircle, Plus, Search, User } from 'lucide-react-native';
 import { colors, fonts } from '@/theme';
@@ -11,7 +11,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.brand.ink,
         tabBarInactiveTintColor: colors.text.tertiary,
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
-        tabBarStyle: { backgroundColor: colors.bg.surface, borderTopColor: colors.border.default },
+        tabBarStyle: { backgroundColor: colors.bg.surface, borderTopColor: colors.border.default, ...(Platform.OS === 'web' ? { height: 68, paddingBottom: 10 } : null) },
         sceneStyle: { backgroundColor: colors.bg.canvas },
       }}
     >

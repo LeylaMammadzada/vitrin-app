@@ -26,7 +26,15 @@
     "scheme": "vitrin",
     "backgroundColor": "#FAF8F5",
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false,
+            "default": "development"
+          }
+        }
+      ],
       "expo-font"
     ],
     "experiments": {
