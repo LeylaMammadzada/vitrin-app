@@ -1,25 +1,36 @@
 {
   "expo": {
-    "name": "vitrin-app",
-    "slug": "vitrin-app",
+    "name": "Vitrin",
+    "slug": "vitrin",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "az.vitrin.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0E5E4E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "az.vitrin.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "scheme": "vitrin",
+    "backgroundColor": "#FAF8F5",
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }

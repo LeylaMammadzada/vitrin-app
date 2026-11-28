@@ -1,0 +1,77 @@
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { Bell, Camera, Hand, MapPin, Search, Star, Store, Tag } from 'lucide-react-native';
+import { EscrowBanner, IconButton, ProductGrid, ProductImage, Screen, SectionHeader, Text } from '@/components';
+import { bloggers, products, sections } from '@/data/mock';
+import { colors, controlHeight, radius, screenPadding, shadow, type } from '@/theme';
+
+const sectionIcons = { tag: Tag, store: Store, hand: Hand, star: Star };
+
+/** 08 · Əsas səhifə */
+export default function Home() {
+  return (
+    <Screen edges={['top']}>
+      <View style={styles.top}>
+        <View>
+          <View style={styles.city}>
+            <MapPin size={14} color={colors.text.secondary} strokeWidth={1.8} />
+            <Text variant="caption" color={colors.text.secondary}>Bakı</Text>
+          </View>
+          <Text style={[type.logo, { color: colors.text.primary }]}>Vitrin</Text>
+        </View>
+        <IconButton label="Bildirişlər"><Bell size={20} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+      </View>
+
+      <Pressable style={styles.search} onPress={() => router.push('/(tabs)/search')}>
+        <Search size={20} color={colors.text.secondary} strokeWidth={1.8} />
+        <TextInput editable={false} pointerEvents="none" placeholder="Nə axtarırsınız?" placeholderTextColor={colors.text.tertiary} style={[type.body, { flex: 1 }]} />
+        <View style={styles.camera}><Camera size={18} color={colors.text.primary} strokeWidth={1.8} /></View>
+      </Pressable>
+
+      <View style={styles.sections}>
+        {sections.map((s) => {
+          const Icon = sectionIcons[s.icon];
+          return (
+            <Pressable key={s.slug} testID={`section-${s.slug}`} style={[styles.sectionTile, { backgroundColor: s.bg }]}
+              onPress={() => router.push({ pathname: '/section/[slug]', params: { slug: s.slug } })}>
+              <Icon size={22} color={colors.text.primary} strokeWidth={1.8} />
+              <Text variant="captionMedium" align="center" numberOfLines={1}>{s.title}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={{ marginTop: 16 }}><EscrowBanner /></View>
+
+      <View style={{ marginTop: 28 }}>
+        <SectionHeader title="Blogger qarderobları" action="Hamısı" onAction={() => router.push({ pathname: '/section/[slug]', params: { slug: 'bloggers' } })} />
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bloggerScroll} contentContainerStyle={styles.bloggerRow}>
+        {bloggers.map((b) => (
+          <View key={b.id} style={styles.blogger}>
+            <View style={styles.ring}><ProductImage tint={b.tint} iconSize={0} style={styles.avatar} /></View>
+            <Text variant="caption" numberOfLines={1}>{b.handle}</Text>
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={{ marginTop: 24, marginBottom: 16 }}><SectionHeader title="Sizin üçün" /></View>
+      <ProductGrid products={products} />
+      <View style={{ height: 24 }} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  search: { marginTop: 16, height: controlHeight + 4, borderRadius: radius.lg, backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 8, ...shadow.card },
+  camera: { width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.bg.muted, alignItems: 'center', justifyContent: 'center' },
+  sections: { flexDirection: 'row', gap: 8, marginTop: 16 },
+  sectionTile: { flex: 1, height: 76, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 4 },
+  bloggerScroll: { marginHorizontal: -screenPadding, marginTop: 14 },
+  bloggerRow: { paddingHorizontal: screenPadding, gap: 14 },
+  blogger: { width: 76, alignItems: 'center', gap: 6 },
+  ring: { width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: colors.brand.gold, padding: 3 },
+  avatar: { flex: 1, borderRadius: 999 },
+});

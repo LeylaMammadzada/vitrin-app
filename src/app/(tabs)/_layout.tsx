@@ -1,0 +1,38 @@
+import { StyleSheet, View } from 'react-native';
+import { Tabs } from 'expo-router/tabs';
+import { House, MessageCircle, Plus, Search, User } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.brand.ink,
+        tabBarInactiveTintColor: colors.text.tertiary,
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11 },
+        tabBarStyle: { backgroundColor: colors.bg.surface, borderTopColor: colors.border.default },
+        sceneStyle: { backgroundColor: colors.bg.canvas },
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Əsas', tabBarIcon: ({ color }) => <House size={24} color={color} strokeWidth={1.8} /> }} />
+      <Tabs.Screen name="search" options={{ title: 'Axtarış', tabBarIcon: ({ color }) => <Search size={24} color={color} strokeWidth={1.8} /> }} />
+      <Tabs.Screen
+        name="sell"
+        options={{
+          title: '',
+          tabBarAccessibilityLabel: 'Sat',
+          tabBarIcon: () => (
+            <View style={styles.sell}><Plus size={24} color={colors.text.inverse} strokeWidth={2.2} /></View>
+          ),
+        }}
+      />
+      <Tabs.Screen name="messages" options={{ title: 'Mesajlar', tabBarIcon: ({ color }) => <MessageCircle size={24} color={color} strokeWidth={1.8} /> }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: ({ color }) => <User size={24} color={color} strokeWidth={1.8} /> }} />
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  sell: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.brand.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
+});
