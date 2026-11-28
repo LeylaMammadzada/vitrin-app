@@ -1,0 +1,13 @@
+# Maestro E2E: `maestro test .maestro/` (Android emulator/telefon və ya iOS simulator)
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01-otp-login
+    - 02-kyc-sima
+    - 03-kyc-id-selfie
+    - 04-create-listing
+    - 05-checkout
+    - 06-chat-antifraud
+    - 07-android-back

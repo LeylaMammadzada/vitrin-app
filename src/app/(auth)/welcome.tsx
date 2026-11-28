@@ -15,7 +15,13 @@ export default function Welcome() {
             <Text variant="bodyMedium">Hesabım var · Daxil ol</Text>
           </Pressable>
           <Text variant="caption" color={colors.text.tertiary} align="center">
-            Davam etməklə İstifadə şərtləri və Məxfilik siyasətini qəbul edirsiniz.
+            Davam etməklə{' '}
+            <Text variant="caption" color={colors.text.secondary} style={styles.link} accessibilityRole="link" testID="open-terms"
+              onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })}>İstifadə şərtləri</Text>
+            {' '}və{' '}
+            <Text variant="caption" color={colors.text.secondary} style={styles.link} accessibilityRole="link" testID="open-privacy"
+              onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })}>Məxfilik siyasətini</Text>
+            {' '}qəbul edirsiniz.
           </Text>
         </>
       }
@@ -48,4 +54,5 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', left: 10, bottom: 10 },
   logo: { fontSize: 44, lineHeight: 52, marginTop: 28, color: colors.text.primary },
   login: { alignItems: 'center', paddingVertical: 6 },
+  link: { textDecorationLine: 'underline' },
 });

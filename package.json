@@ -38,7 +38,30 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:ci": "jest --ci --coverage",
+    "e2e:android": "maestro test .maestro/",
+    "verify": "npm run typecheck && npm run lint && npm test -- --ci",
+    "legal:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-legal-site.mjs"
   },
-  "private": true
+  "private": true,
+  "jest": {
+    "preset": "jest-expo",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/src/$1",
+      "^lucide-react-native$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/admin/",
+      "/.maestro/"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/app/**/_layout.tsx"
+    ]
+  }
 }
