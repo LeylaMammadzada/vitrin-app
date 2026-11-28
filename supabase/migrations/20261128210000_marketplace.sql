@@ -42,6 +42,7 @@ create table public.admin_users (
 alter table public.admin_users enable row level security;
 -- Siyasət yoxdur: cədvəli yalnız Supabase dashboard (service_role / SQL Editor) dəyişir.
 
+
 -- Admin olmaq üçün iki şərt: admin_users-də sətir + bu sessiyada 2FA (aal2) keçilib.
 create or replace function public.admin_role()
 returns public.admin_role language sql stable security definer set search_path = '' as $$
@@ -54,6 +55,10 @@ create or replace function public.is_staff() returns boolean
 language sql stable security definer set search_path = '' as $$
   select public.admin_role() is not null;
 $$;
+
+-- Komanda bir-birinin adını görür (audit jurnalı üçün); yazmaq yenə yalnız dashboard-dan
+create policy "Komanda admin siyahısını görür" on public.admin_users
+  for select to authenticated using (public.is_staff());
 
 -- Panel girişdə rolu öyrənmək üçün (2FA-dan əvvəl də işləyir, yalnız öz sətrini qaytarır)
 create or replace function public.my_admin_role()

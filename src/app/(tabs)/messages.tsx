@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Avatar, ProductImage, Screen, Text } from '@/components';
-import { chats } from '@/data/chats';
-import { products } from '@/data/mock';
+import { Avatar, LoadState, ProductImage, Screen, Text } from '@/components';
+import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
+import { fetchConversations, subscribeInbox } from '@/services/chat';
+import { useSession } from '@/store/session';
 import { colors, radius } from '@/theme';
 
 type Role = 'buying' | 'selling';
@@ -11,6 +12,11 @@ type Role = 'buying' | 'selling';
 /** 26 · Mesajlar */
 export default function Messages() {
   const [role, setRole] = useState<Role>('buying');
+  const { userId } = useSession();
+  const q = useAsync(() => fetchConversations(), [userId]);
+  useReloadOnFocus(q.reload);
+  useEffect(() => subscribeInbox(() => q.reload()), [q.reload]);
+  const chats = q.data ?? [];
   const list = chats.filter((c) => c.role === role);
   const count = (r: Role) => chats.filter((c) => c.role === r).length;
 
@@ -27,15 +33,16 @@ export default function Messages() {
         ))}
       </View>
 
+      <LoadState loading={q.loading && !q.data} error={q.error} onRetry={q.reload} empty={!q.loading && !list.length}
+        emptyTitle={userId || !q.data ? 'Mesaj yoxdur' : 'Daxil olun'} emptyText={role === 'buying' ? 'Elanda “Satıcıya yaz” düyməsinə toxunun.' : 'Alıcılar yazanda burada görünəcək.'} />
       <View style={{ marginTop: 8 }}>
         {list.map((c) => {
-          const p = products.find((x) => x.id === c.productId) ?? products[0];
           return (
             <Pressable key={c.id} style={styles.row} testID={`chat-${c.id}`}
               onPress={() => router.push({ pathname: '/chat/[id]', params: { id: c.id } })}>
               <View>
                 <Avatar name={c.name} size={48} />
-                <ProductImage tint={p.tint} iconSize={0} style={styles.mini} />
+                <ProductImage tint={c.tint} uri={c.listingPhoto} iconSize={0} style={styles.mini} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={styles.top}>

@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Clock, Search, SlidersHorizontal, X } from 'lucide-react-native';
-import { Button, Chip, ProductGrid, Screen, Text, Toggle } from '@/components';
-import { products } from '@/data/mock';
+import { Button, Chip, LoadState, ProductGrid, Screen, Text, Toggle } from '@/components';
+import { useAsync } from '@/hooks/useAsync';
+import { fetchFeed } from '@/services/listings';
 import { colors, controlHeight, radius, type } from '@/theme';
 
 const recent = ['iphone 15', 'kətan pencək', 'airpods', 'don M'];
@@ -21,20 +22,15 @@ export default function SearchScreen() {
   const [imeiOnly, setImeiOnly] = useState(false);
   const [installmentOnly, setInstallmentOnly] = useState(false);
 
-  const results = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    const lo = Number(min) || 0;
-    const hi = Number(max) || Infinity;
-    return products.filter((p) =>
-      (!term || p.title.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)) &&
-      p.price >= lo && p.price <= hi &&
-      (!conds.length || (p.condition && conds.includes(p.condition))) &&
-      (!storage || p.title.includes(storage)) &&
-      (!verifiedOnly || p.sellerVerified) &&
-      (!imeiOnly || p.imeiChecked) &&
-      (!installmentOnly || p.kind === 'tech'),
-    );
-  }, [q, min, max, conds, storage, verifiedOnly, imeiOnly, installmentOnly]);
+  // Yazarkən hər hərfdə sorğu getməsin: 300 ms gözləyirik
+  const [term, setTerm] = useState('');
+  useEffect(() => { const t = setTimeout(() => setTerm(q), 300); return () => clearTimeout(t); }, [q]);
+
+  const search = useAsync(() => fetchFeed({
+    q: term, minPrice: Number(min) || undefined, maxPrice: Number(max) || undefined, conditions: conds, storage,
+    verifiedOnly, imeiOnly, installmentOnly,
+  }), [term, min, max, conds, storage, verifiedOnly, imeiOnly, installmentOnly]);
+  const results = search.data ?? [];
 
   const activeCount = [min, max].filter(Boolean).length + conds.length + (storage ? 1 : 0) + [verifiedOnly, imeiOnly, installmentOnly].filter(Boolean).length;
   const toggleCond = (c: string) => setConds((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
@@ -82,8 +78,8 @@ export default function SearchScreen() {
         </View>
       ) : searching ? (
         <View style={{ marginTop: 20, paddingBottom: 24 }}>
-          <Text variant="caption" color={colors.text.secondary} style={{ marginBottom: 12 }}>{results.length} nəticə</Text>
-          {results.length ? <ProductGrid products={results} /> : (
+          <Text variant="caption" color={colors.text.secondary} style={{ marginBottom: 12 }}>{search.loading ? 'Axtarılır…' : `${results.length} nəticə`}</Text>
+          {search.error ? <LoadState error={search.error} onRetry={search.reload} /> : results.length ? <ProductGrid products={results} /> : search.loading ? null : (
             <View style={{ paddingVertical: 48, gap: 6 }}>
               <Text variant="title" align="center">Heç nə tapılmadı</Text>
               <Text variant="caption" color={colors.text.secondary} align="center">Sözü dəyişin və ya filtrləri azaldın.</Text>

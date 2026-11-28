@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Zap } from 'lucide-react-native';
 import { Button, CheckList, InfoBox, NavBar, Screen, Text } from '@/components';
 import { useSession } from '@/store/session';
+import { submitKyc } from '@/services/profile';
 import { colors, radius } from '@/theme';
 
 /**
@@ -13,18 +14,26 @@ import { colors, radius } from '@/theme';
  */
 export default function SimaScreen() {
   const { setKycStatus } = useSession();
+  const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function start() {
     setLoading(true);
     await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setKycStatus('verified');
-    router.replace('/verified');
+    try {
+      // Real rejim: müraciət "gözləmədə" yaranır, admin paneldə təsdiqlənir
+      setKycStatus(await submitKyc('sima'));
+      router.replace('/verified');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Göndərilmədi, yenidən cəhd edin');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <Screen header={<NavBar title="SİMA ilə doğrulama" />} footer={<Button label="SİMA-nı aç" variant="emerald" onPress={start} loading={loading} testID="open-sima" />}>
+      {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
       <View style={styles.icon}><Zap size={32} color={colors.brand.emerald} strokeWidth={1.8} /></View>
       <Text variant="h24" style={{ marginTop: 20 }}>SİMA tətbiqində təsdiqləyin</Text>
       <Text variant="body" color={colors.text.secondary} style={{ marginTop: 6 }}>

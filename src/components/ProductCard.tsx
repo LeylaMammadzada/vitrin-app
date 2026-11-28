@@ -1,19 +1,19 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { BadgeCheck, Heart } from 'lucide-react-native';
 import { colors } from '@/theme';
 import type { Product } from '@/data/mock';
 import { formatPrice } from '@/data/mock';
+import { toggleFavorite, useFavoriteIds } from '@/services/favorites';
 import { ProductImage } from './ProductImage';
 import { Text } from './Text';
 
 export function ProductCard({ product, onPress }: { product: Product; onPress?: () => void }) {
-  const [liked, setLiked] = useState(false);
+  const liked = useFavoriteIds().has(product.id);
   return (
     <Pressable style={styles.card} onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
       <View>
-        <ProductImage tint={product.tint} style={styles.image} />
-        <Pressable style={styles.heart} hitSlop={8} accessibilityLabel="Seçilmişlərə əlavə et" onPress={() => setLiked((v) => !v)}>
+        <ProductImage tint={product.tint} uri={product.photoUrls?.[0]} style={styles.image} />
+        <Pressable style={styles.heart} hitSlop={8} accessibilityLabel="Seçilmişlərə əlavə et" onPress={() => { toggleFavorite(product.id).catch((e) => console.warn('favorite', e)); }}>
           <Heart size={18} strokeWidth={1.8} color={liked ? colors.status.danger : colors.text.primary} fill={liked ? colors.status.danger : 'transparent'} />
         </Pressable>
         {product.isNew ? (
@@ -23,7 +23,7 @@ export function ProductCard({ product, onPress }: { product: Product; onPress?: 
       <Text variant="caption" color={colors.text.secondary} numberOfLines={1} style={{ marginTop: 8 }}>{product.title}</Text>
       <Text variant="title">{formatPrice(product.price)}</Text>
       <View style={styles.seller}>
-        <Text variant="caption" color={colors.text.tertiary} numberOfLines={1} style={{ flexShrink: 1 }}>{product.seller}</Text>
+        <Text variant="caption" color={colors.text.tertiary} numberOfLines={1} style={{ flexShrink: 1 }}>{product.sellerName ?? product.seller}</Text>
         {product.sellerVerified ? <BadgeCheck size={14} color={colors.brand.emerald} strokeWidth={2} /> : null}
       </View>
     </Pressable>

@@ -8,12 +8,12 @@ import { colors, radius, shadow } from '@/theme';
 
 /** 21 · Elan dərc olundu */
 export default function Published() {
-  const { title = 'Elan', price = '0' } = useLocalSearchParams<{ title?: string; price?: string }>();
+  const { id, title = 'Elan', price = '0', photo } = useLocalSearchParams<{ id?: string; title?: string; price?: string; photo?: string }>();
   return (
     <Screen contentStyle={{ justifyContent: 'center' }}
       footer={
         <>
-          <Button label="Paylaş" />
+          <Button label="Elana bax" onPress={() => id && router.replace({ pathname: '/product/[id]', params: { id } })} disabled={!id} testID="view-listing" />
           <Button label="Vitrinə qayıt" variant="ghost" onPress={() => goHome()} testID="back-home" />
         </>
       }>
@@ -21,11 +21,11 @@ export default function Published() {
         <View style={styles.ring}><Check size={36} color={colors.text.inverse} strokeWidth={2.6} /></View>
         <Text variant="h24" align="center" style={{ marginTop: 20 }}>Elanınız dərc olundu!</Text>
         <Text variant="body" color={colors.text.secondary} align="center" style={{ marginTop: 6 }}>
-          Oxşar elanlar orta hesabla 3 gündə satılır.
+          Elan artıq vitrindədir. Alıcı yazanda “Mesajlar”da görəcəksiniz.
         </Text>
       </View>
       <View style={styles.card}>
-        <ProductImage tint={['#B7C3DD', '#F2EFEA']} iconSize={20} style={styles.img} />
+        <ProductImage tint={['#B7C3DD', '#F2EFEA']} uri={photo || undefined} iconSize={20} style={styles.img} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="bodyMedium" numberOfLines={2}>{title}</Text>
           <Text variant="title">{formatPrice(Number(price))}</Text>

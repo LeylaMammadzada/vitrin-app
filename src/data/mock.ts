@@ -1,4 +1,7 @@
-/** Sprint 1 üçün mock data. Backend (Supabase) qoşulanda services/ qatına köçəcək. */
+/**
+ * Mock data + UI tipləri. Ekranlar datanı birbaşa buradan yox, services/ qatından alır
+ * (services/listings.ts və s.): Supabase qoşulubsa real baza, yoxsa bu mock.
+ */
 
 export type SectionSlug = 'second-hand' | 'mall' | 'handmade' | 'bloggers';
 
@@ -23,9 +26,20 @@ export type Product = {
   retailPrice?: number;
   photos?: number;
   district?: string;
+  /** Real rejim: Storage-dakı şəkillərin public URL-ləri (yoxdursa tint yer tutucusu) */
+  photoUrls?: string[];
+  sellerId?: string;
+  sellerName?: string;
+  isBlogger?: boolean;
+  status?: 'draft' | 'active' | 'reserved' | 'sold' | 'archived';
+  brand?: string;
+  color?: string;
+  createdAt?: string;
+  views?: number;
 };
 
 export type Seller = {
+  id?: string;
   handle: string;
   name: string;
   verified: boolean;
@@ -40,7 +54,7 @@ export type Seller = {
   tint: [string, string];
 };
 
-export type Blogger = { id: string; handle: string; followers: string; tint: [string, string] };
+export type Blogger = { id: string; handle: string; followers: string; tint: [string, string]; avatarUrl?: string };
 
 export const sections: { slug: SectionSlug; title: string; subtitle: string; bg: string; icon: 'tag' | 'store' | 'hand' | 'star' }[] = [
   { slug: 'second-hand', title: '2-ci əl', subtitle: 'Yoxlanılmış ikinci əl', bg: '#E3F1EC', icon: 'tag' },
@@ -51,7 +65,7 @@ export const sections: { slug: SectionSlug; title: string; subtitle: string; bg:
 
 export const categories = ['Hamısı', 'Qadın', 'Kişi', 'Uşaq', 'Ev', 'Texnika'] as const;
 
-const T = {
+export const T = {
   sand: ['#E9D3B5', '#F3ECE3'] as [string, string],
   sage: ['#B9D3C4', '#EEF2EE'] as [string, string],
   rose: ['#E8C3C6', '#F6EDEC'] as [string, string],

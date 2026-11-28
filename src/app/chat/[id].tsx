@@ -1,54 +1,84 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUp, ShieldAlert, Tag } from 'lucide-react-native';
-import { Avatar, Button, NavBar, ProductImage, Screen, Text } from '@/components';
-import { chats, looksSensitive, Msg, thread } from '@/data/chats';
-import { formatPrice, products } from '@/data/mock';
+import { ArrowUp, Flag, ShieldAlert, Tag } from 'lucide-react-native';
+import { Avatar, Button, IconButton, LoadState, NavBar, ProductImage, Screen, Text } from '@/components';
+import { formatPrice } from '@/data/mock';
+import { useAsync } from '@/hooks/useAsync';
+import { ChatMessage, fetchMessages, getConversation, looksSensitive, sendMessage, subscribeMessages } from '@/services/chat';
+type Msg = ChatMessage;
 import { colors, radius, type } from '@/theme';
 
 /** 27 · Çat: yuxarıda məhsul kartı, qiymət təklifi balonu, nömrə/kart paylaşanda xəbərdarlıq */
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const chat = chats.find((c) => c.id === id) ?? chats[0];
-  const p = products.find((x) => x.id === chat.productId) ?? products[0];
-  const [messages, setMessages] = useState<Msg[]>(chat.id === 'c1' ? thread : thread.slice(0, 2));
+  const conv = useAsync(() => getConversation(id), [id]);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+  const [sendErr, setSendErr] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [offerMode, setOfferMode] = useState(false);
   const listRef = useRef<FlatList<Msg>>(null);
   const warn = !offerMode && looksSensitive(text);
 
-  function send() {
+  // Tarixçə + Realtime abunə (yeni mesaj gələndə dərhal görünür)
+  useEffect(() => {
+    let alive = true;
+    fetchMessages(id).then((m) => alive && setMessages(m), (e) => alive && setLoadErr(e instanceof Error ? e.message : String(e)));
+    const off = subscribeMessages(id, (m) => setMessages((list) => (list.some((x) => x.id === m.id) ? list : [...list, m])));
+    return () => { alive = false; off(); };
+  }, [id]);
+
+  async function send() {
     const t = text.trim();
     if (!t) return;
-    const now = new Date();
-    const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
     const amount = Number(t.replace(/\D/g, ''));
-    setMessages((m) => [...m, offerMode && amount ? { id: `m${m.length + 1}`, from: 'me', offer: amount, time } : { id: `m${m.length + 1}`, from: 'me', text: t, time }]);
+    const payload = offerMode && amount ? { offer: amount } : { text: t };
+    const tmpId = `tmp-${Date.now()}`;
+    const now = new Date().toISOString();
+    setMessages((m) => [...m, { id: tmpId, from: 'me', ...payload, time: `${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}`, createdAt: now, pending: true }]);
     setText('');
     setOfferMode(false);
+    setSendErr(null);
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 50);
+    try {
+      const saved = await sendMessage(id, payload);
+      // Realtime eyni mesajı artıq əlavə edibsə, müvəqqətini sil
+      setMessages((m) => (m.some((x) => x.id === saved.id) ? m.filter((x) => x.id !== tmpId) : m.map((x) => (x.id === tmpId ? saved : x))));
+    } catch (e) {
+      setMessages((m) => m.filter((x) => x.id !== tmpId));
+      setText(t);
+      setSendErr(e instanceof Error ? e.message : 'Göndərilmədi');
+    }
   }
+
+  const c = conv.data;
+  if (!c) return <Screen header={<NavBar title="Çat" />}><LoadState loading={conv.loading} error={conv.error ?? loadErr} empty={!conv.loading} emptyTitle="Söhbət tapılmadı" /></Screen>;
 
   return (
     <Screen scroll={false} padded={false}
       header={
-        <NavBar right={<Avatar name={chat.name} size={36} />}
-          title={chat.name} />
+        <NavBar right={<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+          <IconButton label="Şikayət et" onPress={() => router.push({ pathname: '/report', params: { type: 'user', id: c.otherId, title: c.name } })}><Flag size={16} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+          <Avatar name={c.name} size={36} />
+        </View>}
+          title={c.name} />
       }>
-      <Text variant="caption" color={chat.online ? colors.brand.emerald : colors.text.tertiary} align="center" style={{ marginTop: -10 }}>
-        {chat.online ? 'onlayn' : 'bir az əvvəl'}
+      <Text variant="caption" color={colors.text.tertiary} align="center" style={{ marginTop: -10 }}>
+        {c.role === 'buying' ? 'Satıcı' : 'Alıcı'}
       </Text>
 
       <View style={styles.product}>
-        <ProductImage tint={p.tint} iconSize={0} style={styles.thumb} />
+        <ProductImage tint={c.tint} uri={c.listingPhoto} iconSize={0} style={styles.thumb} />
         <View style={{ flex: 1 }}>
-          <Text variant="captionMedium" numberOfLines={1}>{p.title}</Text>
-          <Text variant="title">{formatPrice(p.price)}</Text>
+          <Text variant="captionMedium" numberOfLines={1}>{c.listingTitle}</Text>
+          <Text variant="title">{formatPrice(c.listingPrice)}</Text>
         </View>
-        <View style={{ width: 84 }}>
-          <Button label="Al" variant="emerald" onPress={() => router.push({ pathname: '/checkout/[id]', params: { id: p.id } })} />
-        </View>
+        {c.role === 'buying' ? (
+          <View style={{ width: 84 }}>
+            <Button label="Al" variant="emerald" onPress={() => router.push({ pathname: '/checkout/[id]', params: { id: c.listingId } })} />
+          </View>
+        ) : null}
       </View>
 
       <FlatList
@@ -56,7 +86,7 @@ export default function ChatScreen() {
         data={messages}
         keyExtractor={(m) => m.id}
         contentContainerStyle={styles.list}
-        ListHeaderComponent={<Text variant="caption" color={colors.text.tertiary} align="center" style={{ marginBottom: 8 }}>Bu gün</Text>}
+        ListHeaderComponent={<Text variant="caption" color={colors.text.tertiary} align="center" style={{ marginBottom: 8 }}>{messages.length ? 'Söhbət' : 'Salam yazın. Ödənişi yalnız tətbiqdə edin — pul qorunur.'}</Text>}
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
         renderItem={({ item }) => (
           <View style={[styles.bubbleRow, item.from === 'me' ? styles.right : styles.left]}>
@@ -64,22 +94,26 @@ export default function ChatScreen() {
               <View style={styles.offer}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Tag size={14} color={colors.brand.gold} strokeWidth={2} />
-                  <Text variant="caption" color={colors.text.secondary}>Qiymət təklifiniz</Text>
+                  <Text variant="caption" color={colors.text.secondary}>{item.from === 'me' ? 'Qiymət təklifiniz' : 'Qiymət təklifi'}</Text>
                 </View>
                 <Text variant="h20">{formatPrice(item.offer)}</Text>
-                <Text variant="caption" color={colors.status.warning}>Satıcının cavabı gözlənilir</Text>
+                {item.from === 'me' ? <Text variant="caption" color={colors.status.warning}>{c.role === 'buying' ? 'Satıcının cavabı gözlənilir' : 'Alıcının cavabı gözlənilir'}</Text> : null}
               </View>
             ) : (
               <View style={[styles.bubble, item.from === 'me' ? styles.mine : styles.theirs]}>
                 <Text variant="body" color={item.from === 'me' ? colors.text.inverse : colors.text.primary}>{item.text}</Text>
               </View>
             )}
-            <Text variant="micro" color={colors.text.tertiary} style={{ marginTop: 2 }}>{item.time}</Text>
+            {item.flagged && item.from === 'them' ? (
+              <Text variant="micro" color={colors.status.warning} style={{ marginTop: 2 }}>Diqqət: ödənişi yalnız tətbiqdə edin</Text>
+            ) : null}
+            <Text variant="micro" color={colors.text.tertiary} style={{ marginTop: 2 }}>{item.pending ? 'göndərilir…' : item.time}</Text>
           </View>
         )}
       />
 
       <View style={styles.composer}>
+        {sendErr ? <Text variant="caption" color={colors.status.danger}>{sendErr}</Text> : null}
         {warn ? (
           <View style={styles.warn} testID="chat-warning">
             <ShieldAlert size={16} color={colors.status.warning} strokeWidth={2} />

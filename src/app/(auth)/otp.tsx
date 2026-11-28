@@ -10,7 +10,7 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 
 /** 03 · SMS kod (OTP) */
 export default function OtpScreen() {
-  const { phone, signIn } = useSession();
+  const { phone, signIn, refreshProfile } = useSession();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,7 +34,9 @@ export default function OtpScreen() {
       return;
     }
     signIn(res.userId);
-    router.replace('/kyc');
+    await refreshProfile();
+    // Alıcıdan KYC tələb olunmur: birbaşa vitrinə. Satıcı KYC-si "Sat" bölməsində soruşulur.
+    router.replace('/(tabs)');
   }
 
   async function resend() {

@@ -1,11 +1,12 @@
-import { seed, useDB } from '../data/api';
+import { useDB } from '../data/api';
+import { LIVE } from '../data/supabase';
 import { azn, timeAgo } from '../lib';
 import { PageHeader } from '../components/ui';
 import type { Page } from '../App';
 
 export function Dashboard({ go }: { go: (p: Page) => void }) {
   const db = useDB();
-  const stats = seed.dailyStats;
+  const stats = db.dailyStats;
   const gmv14 = stats.reduce((a, s) => a + s.gmv, 0);
   const orders14 = stats.reduce((a, s) => a + s.orders, 0);
   const escrowHeld = db.orders.filter((o) => ['paid_escrow', 'shipped', 'delivered', 'disputed'].includes(o.status)).reduce((a, o) => a + o.amount, 0);
@@ -19,15 +20,15 @@ export function Dashboard({ go }: { go: (p: Page) => void }) {
     { label: 'Açıq şikayətlər', count: db.reports.filter((r) => r.status === 'open').length, page: 'reports' },
   ];
 
-  const max = Math.max(...stats.map((s) => s.orders));
+  const max = Math.max(1, ...stats.map((s) => s.orders));
 
   return (
     <>
       <PageHeader title="Statistika" sub="Son 14 gün · Bakı" />
 
       <section className="kpis">
-        <Kpi label="Dövriyyə (GMV)" value={azn(gmv14)} delta="+24%" />
-        <Kpi label="Sifarişlər" value={String(orders14)} delta="+18%" />
+        <Kpi label="Dövriyyə (GMV)" value={azn(gmv14)} delta={LIVE ? undefined : '+24%'} />
+        <Kpi label="Sifarişlər" value={String(orders14)} delta={LIVE ? undefined : '+18%'} />
         <Kpi label="Escrow-da saxlanılan" value={azn(escrowHeld)} hint="Bank hesabında" />
         <Kpi label="Təsdiqlənmiş satıcı" value={String(verifiedSellers)} hint={`${db.profiles.length} istifadəçidən`} />
       </section>

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { ScanFace } from 'lucide-react-native';
 import { Button, CheckList, NavBar, Screen, Stepper, Text } from '@/components';
 import { useSession } from '@/store/session';
+import { submitKyc } from '@/services/profile';
 import { CameraHandle, CameraSurface } from '@/components/CameraSurface';
 import { kycCaptures } from '@/services/kyc';
 import { colors } from '@/theme';
@@ -14,6 +15,7 @@ import { colors } from '@/theme';
  */
 export default function SelfieScreen() {
   const { setKycStatus } = useSession();
+  const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const cam = useRef<CameraHandle>(null);
 
@@ -21,14 +23,21 @@ export default function SelfieScreen() {
     setLoading(true);
     kycCaptures.set('selfie', (await cam.current?.capture()) ?? null);
     await new Promise((r) => setTimeout(r, 1200));
-    setLoading(false);
-    setKycStatus('verified');
-    router.replace('/verified');
+    try {
+      // Real rejim: müraciət "gözləmədə" yaranır, admin paneldə təsdiqlənir
+      setKycStatus(await submitKyc('id-selfie'));
+      router.replace('/verified');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Göndərilmədi, yenidən cəhd edin');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
     <Screen dark header={<NavBar title="Selfie" dark />} footer={<Button label="Selfie çək" variant="secondary" onPress={capture} loading={loading} testID="selfie-capture" />}>
       <View style={{ marginTop: 8 }}><Stepper total={3} current={3} dark /></View>
+      {err ? <Text variant="caption" color={colors.status.danger} style={{ marginTop: 10 }}>{err}</Text> : null}
       <Text variant="caption" color="rgba(255,255,255,0.6)" style={{ marginTop: 10 }}>Addım 3/3</Text>
       <Text variant="h24" color={colors.text.inverse} style={{ marginTop: 6 }}>Üzünüzü ovala yerləşdirin</Text>
 

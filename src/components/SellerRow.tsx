@@ -1,14 +1,17 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { BadgeCheck, ChevronRight } from 'lucide-react-native';
-import { findSeller } from '@/data/mock';
+import { useAsync } from '@/hooks/useAsync';
+import { getSeller } from '@/services/listings';
 import { colors, radius } from '@/theme';
 import { Avatar } from './Avatar';
 import { Text } from './Text';
 
-export function SellerRow({ handle }: { handle: string }) {
-  const s = findSeller(handle);
-  const name = s?.name ?? handle;
+/** Satıcı sətri: `handle` = profil handle-ı və ya id-si */
+export function SellerRow({ handle, fallbackName }: { handle: string; fallbackName?: string }) {
+  const { data: s } = useAsync(() => getSeller(handle), [handle]);
+  const name = s?.name ?? fallbackName ?? handle;
+  const stats = s ? [s.rating ? `★ ${s.rating}` : null, `${s.sales} satış`, s.district].filter(Boolean).join(' · ') : 'Təsdiqlənmiş satıcı';
   return (
     <Pressable style={styles.row} disabled={!s} testID="seller-row"
       onPress={() => s && router.push({ pathname: '/store/[handle]', params: { handle: s.handle } })}>
@@ -16,11 +19,9 @@ export function SellerRow({ handle }: { handle: string }) {
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Text variant="bodyMedium">{name}</Text>
-          <BadgeCheck size={16} color={colors.brand.emerald} strokeWidth={2} />
+          {s?.verified !== false ? <BadgeCheck size={16} color={colors.brand.emerald} strokeWidth={2} /> : null}
         </View>
-        <Text variant="caption" color={colors.text.secondary}>
-          {s ? `★ ${s.rating} · ${s.sales} satış · ${s.district}` : 'Təsdiqlənmiş satıcı'}
-        </Text>
+        <Text variant="caption" color={colors.text.secondary}>{stats}</Text>
       </View>
       {s ? <ChevronRight size={20} color={colors.text.tertiary} strokeWidth={1.8} /> : null}
     </Pressable>

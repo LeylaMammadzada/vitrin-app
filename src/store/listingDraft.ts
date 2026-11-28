@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { StdPhoto } from '@/services/photos';
 import type { AiListing, ListingKind } from '@/services/listingAi';
+import { createListing, type NewListing } from '@/services/listings';
 
 export type ListingDraft = {
   /** Kamerada seçilən növ (qalereyada yoxdur → AI özü təyin edir) */
@@ -17,6 +18,8 @@ export type ListingDraft = {
   /** 'claude' = real AI, 'mock' = backend qoşulmayıb */
   source?: 'claude' | 'mock';
   background?: 'photoroom' | 'none';
+  /** Yoxlama ekranında satıcının təsdiqlədiyi sahələr (dərc üçün) */
+  form?: Omit<NewListing, 'photos' | 'imei'>;
 };
 
 let draft: ListingDraft = { photos: [] };
@@ -38,6 +41,13 @@ export const listingDraft = {
     emit();
   },
 };
+
+/** Qaralamanı bazaya dərc edir (şəkillər Storage-a). IMEI telefon üçün. */
+export async function publishDraft(imei?: string) {
+  if (!draft.form) throw new Error('Elan məlumatları yoxdur');
+  const photos = draft.processed?.length ? draft.processed : draft.photos;
+  return createListing({ ...draft.form, imei, photos });
+}
 
 export function useListingDraft() {
   return useSyncExternalStore(

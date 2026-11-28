@@ -2,20 +2,44 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ImagePlus, ShieldCheck } from 'lucide-react-native';
-import { Button, Field, NavBar, ProductImage, RadioCard, Screen, Text } from '@/components';
+import { Image } from 'react-native';
+import { Button, Field, NavBar, RadioCard, Screen, Text } from '@/components';
+import { DISPUTE_REASONS, DisputeReason, openDispute } from '@/services/orders';
+import { pickFromGallery, StdPhoto } from '@/services/photos';
 import { colors, radius } from '@/theme';
 
-const reasons = ['Təsvirə uyğun deyil', 'Zədəli gəldi', 'Məhsul gəlmədi', 'Orijinal deyil'];
 
 /** 25 · Problem bildir (mübahisə). Pul mübahisə bitənə qədər donur. */
 export default function Dispute() {
-  const { id = 'p1' } = useLocalSearchParams<{ id?: string }>();
-  const [reason, setReason] = useState<string | null>(null);
+  const { id = 'o1' } = useLocalSearchParams<{ id?: string }>();
+  const [reason, setReason] = useState<DisputeReason | null>(null);
   const [text, setText] = useState('');
-  const [photos, setPhotos] = useState(0);
+  const [photos, setPhotos] = useState<StdPhoto[]>([]);
   const [sent, setSent] = useState(false);
-  const needsPhoto = reason !== 'Məhsul gəlmədi';
-  const valid = !!reason && text.trim().length >= 10 && (!needsPhoto || photos > 0);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const needsPhoto = reason !== 'not_received';
+  const valid = !!reason && text.trim().length >= 10 && (!needsPhoto || photos.length > 0);
+
+  async function addPhoto() {
+    try {
+      const picked = await pickFromGallery(4 - photos.length);
+      setPhotos((p) => [...p, ...picked].slice(0, 4));
+    } catch (e) { console.warn('dispute photo', e); }
+  }
+
+  async function send() {
+    if (!reason) return;
+    setBusy(true); setErr(null);
+    try {
+      await openDispute(id, reason, text.trim(), needsPhoto ? photos : []);
+      setSent(true);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Göndərilmədi');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   if (sent) {
     return (
@@ -34,19 +58,22 @@ export default function Dispute() {
 
   return (
     <Screen header={<NavBar title="Problem bildir" />}
-      footer={<Button label="Göndər" onPress={() => setSent(true)} disabled={!valid} testID="dispute-send" />}>
+      footer={<>
+        {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
+        <Button label="Göndər" onPress={send} disabled={!valid} loading={busy} testID="dispute-send" />
+      </>}>
       <Text variant="h24" style={{ marginTop: 8, marginBottom: 14 }}>Nə baş verdi?</Text>
       <View style={{ gap: 10 }}>
-        {reasons.map((r) => <RadioCard key={r} title={r} selected={reason === r} onPress={() => setReason(r)} testID={`reason-${r}`} />)}
+        {DISPUTE_REASONS.map((r) => <RadioCard key={r.id} title={r.label} selected={reason === r.id} onPress={() => setReason(r.id)} testID={`reason-${r.label}`} />)}
       </View>
 
       {needsPhoto ? (
         <>
           <Text variant="title" style={{ marginTop: 22, marginBottom: 10 }}>Şəkil əlavə edin</Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            {Array.from({ length: photos }, (_, i) => <ProductImage key={i} tint={['#D6CFC6', '#F2EFEA']} iconSize={16} style={styles.photo} />)}
-            {photos < 4 ? (
-              <Pressable style={[styles.photo, styles.add]} onPress={() => setPhotos((n) => n + 1)} accessibilityLabel="Şəkil əlavə et" testID="add-photo">
+            {photos.map((p, i) => <Image key={i} source={{ uri: p.uri }} style={styles.photo} />)}
+            {photos.length < 4 ? (
+              <Pressable style={[styles.photo, styles.add]} onPress={addPhoto} accessibilityLabel="Şəkil əlavə et" testID="add-photo">
                 <ImagePlus size={22} color={colors.text.secondary} strokeWidth={1.8} />
               </Pressable>
             ) : null}
@@ -65,7 +92,7 @@ export default function Dispute() {
           Mübahisə bitənə qədər pul heç kimə ödənilmir. Cavab 48 saat ərzində.
         </Text>
       </View>
-      <Text variant="caption" color={colors.text.tertiary} style={{ marginTop: 8, marginBottom: 8 }}>Sifariş: {id}</Text>
+      
     </Screen>
   );
 }

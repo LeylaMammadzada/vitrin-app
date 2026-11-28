@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import { NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Camera, Check, MessageCircle, Share2 } from 'lucide-react-native';
-import { Badge, Button, IconButton, NavBar, ProductImage, Screen, SellerRow, Text } from '@/components';
-import { findSeller, formatPrice, imeiReport, installment, products } from '@/data/mock';
+import { Camera, Check, Flag, MessageCircle, Share2 } from 'lucide-react-native';
+import { Badge, Button, IconButton, LoadState, NavBar, ProductImage, Screen, SellerRow, Text } from '@/components';
+import { formatPrice, imeiReport, installment } from '@/data/mock';
+import { useAsync } from '@/hooks/useAsync';
+import { startConversation } from '@/services/chat';
+import { getListing } from '@/services/listings';
+import { useSession } from '@/store/session';
+import { LIVE } from '@/services/db';
 import { colors, radius, screenPadding, shadow } from '@/theme';
 
 /** 13 · Məhsul detalı (texnika) və 14 · Məhsul detalı (geyim) */
@@ -11,7 +16,13 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
-  const p = products.find((x) => x.id === id);
+  const [opening, setOpening] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const { userId } = useSession();
+  const q = useAsync(() => getListing(id), [id]);
+  const p = q.data;
+
+  if (q.loading || q.error) return <Screen header={<NavBar />}><LoadState loading={q.loading} error={q.error} onRetry={q.reload} /></Screen>;
 
   if (!p) {
     return (
@@ -22,22 +33,45 @@ export default function ProductScreen() {
     );
   }
 
-  const photos = p.photos ?? 3;
+  const photos = p.photoUrls?.length || p.photos || 3;
+  const mine = !!userId && p.sellerId === userId;
+  const available = !p.status || p.status === 'active';
+
+  async function openChat() {
+    if (!userId) return router.push('/welcome');
+    setOpening(true); setErr(null);
+    try {
+      const cid = await startConversation(p!.id);
+      router.push({ pathname: '/chat/[id]', params: { id: cid } });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Söhbət açılmadı');
+    } finally {
+      setOpening(false);
+    }
+  }
   const galleryW = Math.min(width, 480) - screenPadding * 2;
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / galleryW));
-  const seller = findSeller(p.seller);
 
   return (
     <Screen
-      header={<NavBar right={<IconButton label="Paylaş"><Share2 size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton>} />}
+      header={<NavBar right={<View style={{ flexDirection: 'row', gap: 8 }}>
+        {!mine ? <IconButton label="Şikayət et" onPress={() => router.push({ pathname: '/report', params: { type: 'listing', id: p.id, title: p.title } })}><Flag size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton> : null}
+        <IconButton label="Paylaş"><Share2 size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton></View>} />}
       footer={
-        <View style={styles.actions}>
-          <IconButton label="Satıcıya yaz" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: 'c1' } })}><MessageCircle size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
-          <View style={{ flex: 1 }}>
-            <Button label="Al · pul qorunur" variant="emerald" testID="buy"
-              onPress={() => router.push({ pathname: '/checkout/[id]', params: { id: p.id } })} />
+        mine ? (
+          <Button label="Bu sizin elanınızdır" variant="secondary" disabled />
+        ) : (
+          <View style={{ gap: 6 }}>
+            {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
+            <View style={styles.actions}>
+              <IconButton label="Satıcıya yaz" onPress={openChat}><MessageCircle size={22} color={opening ? colors.text.tertiary : colors.text.primary} strokeWidth={1.8} /></IconButton>
+              <View style={{ flex: 1 }}>
+                <Button label={available ? 'Al · pul qorunur' : p.status === 'sold' ? 'Satılıb' : 'Rezerv olunub'} variant="emerald" testID="buy" disabled={!available}
+                  onPress={() => (userId ? router.push({ pathname: '/checkout/[id]', params: { id: p.id } }) : router.push('/welcome'))} />
+              </View>
+            </View>
           </View>
-        </View>
+        )
       }
     >
       {/* Qalereya */}
@@ -45,7 +79,7 @@ export default function ProductScreen() {
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} onScroll={onScroll} scrollEventThrottle={32}
           style={{ width: galleryW, borderRadius: radius.lg }}>
           {Array.from({ length: photos }, (_, i) => (
-            <ProductImage key={i} tint={i % 2 ? [p.tint[1], p.tint[0]] : p.tint} iconSize={40} style={{ width: galleryW, aspectRatio: 4 / 5, borderRadius: 0 }} />
+            <ProductImage key={i} uri={p.photoUrls?.[i]} tint={i % 2 ? [p.tint[1], p.tint[0]] : p.tint} iconSize={40} style={{ width: galleryW, aspectRatio: 4 / 5, borderRadius: 0 }} />
           ))}
         </ScrollView>
         <View style={styles.stdPhoto}><Camera size={12} color={colors.text.primary} strokeWidth={2} /><Text variant="micro">Standart foto</Text></View>
@@ -57,7 +91,7 @@ export default function ProductScreen() {
       <View style={styles.badges}>
         {p.imeiChecked ? <Badge kind="imei" /> : null}
         <Badge kind="escrow" />
-        {seller?.blogger ? <Badge kind="blogger" /> : null}
+        {p.isBlogger ? <Badge kind="blogger" /> : null}
       </View>
 
       <Text variant="h20" style={{ marginTop: 12 }}>{p.title}</Text>
@@ -74,9 +108,9 @@ export default function ProductScreen() {
         <View style={styles.card}>
           <View style={styles.cardHead}>
             <Text variant="title">IMEI yoxlama hesabatı</Text>
-            <Text variant="caption" color={colors.text.secondary}>{imeiReport.date}</Text>
+            <Text variant="caption" color={colors.text.secondary}>{p.createdAt ? new Date(p.createdAt).toLocaleDateString('az-AZ') : imeiReport.date}</Text>
           </View>
-          {imeiReport.checks.map((c) => (
+          {(LIVE ? ['IMEI formatı və nəzarət rəqəmi düzgündür', 'Model elanla uyğundur'] : imeiReport.checks).map((c) => (
             <View key={c} style={styles.check}>
               <View style={styles.checkIcon}><Check size={12} color={colors.text.inverse} strokeWidth={3} /></View>
               <Text variant="body">{c}</Text>
@@ -98,7 +132,7 @@ export default function ProductScreen() {
         </View>
       ) : null}
 
-      {p.kind === 'clothing' && seller?.blogger ? (
+      {p.kind === 'clothing' && p.isBlogger && !LIVE ? (
         <View style={styles.bloggerNote}>
           <Text variant="caption" color={colors.brand.gold}>Blogger: boy 168 sm, adətən M geyinir</Text>
         </View>
@@ -111,7 +145,7 @@ export default function ProductScreen() {
         </View>
       ) : null}
 
-      <View style={{ marginTop: 20, marginBottom: 12 }}><SellerRow handle={p.seller} /></View>
+      <View style={{ marginTop: 20, marginBottom: 12 }}><SellerRow handle={p.seller} fallbackName={p.sellerName} /></View>
     </Screen>
   );
 }

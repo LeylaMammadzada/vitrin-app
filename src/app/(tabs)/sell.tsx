@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AtSign, Camera, ChevronRight, Images, Sparkles } from 'lucide-react-native';
-import { InfoBox, Screen, Text } from '@/components';
+import { Button, InfoBox, Screen, Text } from '@/components';
+import { LIVE } from '@/services/db';
+import { useSession } from '@/store/session';
+import { ShieldCheck } from 'lucide-react-native';
 import { colors, radius, shadow } from '@/theme';
 import { MAX_PHOTOS, pickFromGallery } from '@/services/photos';
 import { listingDraft } from '@/store/listingDraft';
@@ -26,6 +29,11 @@ async function fromGallery(setBusy: (b: boolean) => void) {
 /** 15 · Elan yarat: necə satmaq istəyirsiniz? */
 export default function SellStart() {
   const [busy, setBusy] = useState(false);
+  const { userId, kycStatus, profile, refreshProfile } = useSession();
+  // Anti-fraud: yalnız şəxsiyyəti təsdiqlənmiş satıcı elan yerləşdirir (bazada RLS də yoxlayır)
+  if (LIVE && (!userId || kycStatus !== 'verified' || profile?.blocked)) {
+    return <SellerGate signedIn={!!userId} status={kycStatus} blocked={!!profile?.blocked} onRefresh={refreshProfile} />;
+  }
   const options = [
     { id: 'camera', title: 'Şəkil çək', text: 'Ən yaxşı nəticə: AI çərçivəsi ilə', Icon: Camera, primary: true, go: () => router.push('/sell/camera') },
     { id: 'gallery', title: 'Qalereyadan seç', text: `${MAX_PHOTOS} şəklə qədər`, Icon: Images, go: () => fromGallery(setBusy) },
@@ -62,7 +70,36 @@ export default function SellStart() {
   );
 }
 
+function SellerGate({ signedIn, status, blocked, onRefresh }: { signedIn: boolean; status: string; blocked: boolean; onRefresh: () => Promise<void> }) {
+  const [checking, setChecking] = useState(false);
+  const pending = status === 'pending';
+  const title = blocked ? 'Hesabınız bloklanıb'
+    : !signedIn ? 'Satmaq üçün daxil olun'
+    : pending ? 'Şəxsiyyətiniz yoxlanılır'
+    : 'Satmaq üçün şəxsiyyətinizi təsdiqləyin';
+  const text = blocked ? 'Ətraflı məlumat üçün dəstək xidmətinə yazın.'
+    : !signedIn ? 'Telefon nömrəsi ilə 1 dəqiqədə.'
+    : pending ? 'Təsdiqlənən kimi elan yerləşdirə biləcəksiniz. Adətən bir neçə saat çəkir.'
+    : status === 'rejected' ? 'Əvvəlki müraciət rədd edildi. Yenidən göndərin.'
+    : 'Vitrində yalnız təsdiqlənmiş satıcılar satır. Alıcılar üçün təsdiq lazım deyil. SİMA ilə və ya vəsiqə + selfie ilə, 2 dəqiqə.';
+  return (
+    <Screen edges={['top']}
+      footer={blocked ? undefined : !signedIn
+        ? <Button label="Daxil ol" onPress={() => router.push('/welcome')} />
+        : pending
+          ? <Button label="Statusu yenilə" variant="secondary" loading={checking} onPress={async () => { setChecking(true); await onRefresh(); setChecking(false); }} testID="kyc-refresh" />
+          : <Button label="Təsdiqlə" onPress={() => router.push('/kyc')} testID="sell-kyc" />}>
+      <View style={{ marginTop: 40, alignItems: 'center', gap: 10 }} testID="seller-gate">
+        <View style={styles.gateIcon}><ShieldCheck size={36} color={colors.brand.emerald} strokeWidth={1.8} /></View>
+        <Text variant="h24" align="center">{title}</Text>
+        <Text variant="body" color={colors.text.secondary} align="center">{text}</Text>
+      </View>
+    </Screen>
+  );
+}
+
 const styles = StyleSheet.create({
+  gateIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.brand.emeraldSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default },
   primary: { backgroundColor: colors.brand.ink, borderColor: colors.brand.ink, ...shadow.float },
   icon: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.bg.muted, alignItems: 'center', justifyContent: 'center' },

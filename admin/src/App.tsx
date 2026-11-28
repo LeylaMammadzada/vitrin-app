@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { setSession, useDB } from './data/api';
-import { signInWithPassword, verifyTotp } from './data/auth';
+import { loadAll, setSession, useDB } from './data/api';
+import { Enroll, signInWithPassword, signOut, verifyTotp } from './data/auth';
+import { LIVE } from './data/supabase';
 import type { AdminUser } from './data/types';
 import { Button } from './components/ui';
 import { Dashboard } from './pages/Dashboard';
@@ -28,7 +29,7 @@ const IDLE_LIMIT_MS = 30 * 60_000;
 
 export default function App() {
   const [me, setMe] = useState<AdminUser | null>(null);
-  const logout = () => { setSession(null); setMe(null); };
+  const logout = () => { setSession(null); setMe(null); signOut(); };
 
   // 30 dəqiqə hərəkətsizlikdən sonra avtomatik çıxış
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function App() {
     return () => { clearTimeout(t); ['mousedown', 'keydown', 'touchstart'].forEach((e) => window.removeEventListener(e, reset)); };
   }, [me]);
 
-  if (!me) return <Login onDone={(u) => { setSession(u); setMe(u); }} />;
+  if (!me) return <Login onDone={(u) => { setSession(u); setMe(u); if (LIVE) loadAll().catch((e) => console.error(e)); }} />;
   return <Shell me={me} onLogout={logout} />;
 }
 
@@ -81,7 +82,7 @@ function Shell({ me, onLogout }: { me: AdminUser; onLogout: () => void }) {
           <button className="icon-btn" onClick={() => setMenu(true)} aria-label="Menyu">☰</button>
           <span className="brand"><span className="logo">V</span> Admin</span>
         </div>
-        {import.meta.env.VITE_SUPABASE_URL ? null : <div className="demo-banner">Demo rejimi: mock data, dəyişikliklər səhifə yenilənəndə sıfırlanır.</div>}
+        {LIVE ? null : <div className="demo-banner">Demo rejimi: mock data, dəyişikliklər səhifə yenilənəndə sıfırlanır.</div>}
         {page === 'dashboard' && <Dashboard go={go} />}
         {page === 'kyc' && <Kyc />}
         {page === 'listings' && <Listings />}
@@ -98,7 +99,8 @@ function Shell({ me, onLogout }: { me: AdminUser; onLogout: () => void }) {
 
 function Login({ onDone }: { onDone: (u: AdminUser) => void }) {
   const [step, setStep] = useState<'password' | 'totp'>('password');
-  const [email, setEmail] = useState('admin@vitrin.az');
+  const [email, setEmail] = useState(LIVE ? '' : 'admin@vitrin.az');
+  const [enroll, setEnroll] = useState<Enroll | null>(null);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [pending, setPending] = useState<AdminUser | null>(null);
@@ -110,7 +112,7 @@ function Login({ onDone }: { onDone: (u: AdminUser) => void }) {
     const r = await signInWithPassword(email, password);
     setBusy(false);
     if (!r.ok) return setErr(r.error);
-    setPending(r.pending); setStep('totp');
+    setPending(r.pending); setEnroll(r.enroll ?? null); setStep('totp');
   };
   const submitCode = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
@@ -136,7 +138,15 @@ function Login({ onDone }: { onDone: (u: AdminUser) => void }) {
         ) : (
           <form onSubmit={submitCode}>
             <h1>İki addımlı təsdiq</h1>
-            <p className="muted small">Authenticator tətbiqindəki 6 rəqəmli kodu yazın ({pending?.email}).</p>
+            {enroll ? (
+              <div className="small">
+                <p className="muted">İlk giriş: Google Authenticator (və ya 1Password) ilə bu QR-i skan edin, sonra 6 rəqəmli kodu yazın.</p>
+                <img src={enroll.qr} alt="2FA QR kodu" width={180} height={180} style={{ background: '#fff', padding: 8, borderRadius: 8 }} />
+                <p className="muted">QR açılmırsa açar: <code>{enroll.secret}</code></p>
+              </div>
+            ) : (
+              <p className="muted small">Authenticator tətbiqindəki 6 rəqəmli kodu yazın ({pending?.email}).</p>
+            )}
             <label className="field"><span>Kod</span>
               <input className="otp" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} autoFocus autoComplete="one-time-code" />
             </label>
@@ -145,7 +155,7 @@ function Login({ onDone }: { onDone: (u: AdminUser) => void }) {
             <button type="button" className="link" onClick={() => { setStep('password'); setCode(''); setErr(''); }}>← Geri</button>
           </form>
         )}
-        {!import.meta.env.VITE_SUPABASE_URL && (
+        {!LIVE && (
           <div className="demo-hint small">
             <b>Demo hesablar</b> (parol <code>vitrin2026</code>, 2FA kodu <code>123456</code>):<br />
             admin@vitrin.az: tam icazə · moderator@vitrin.az: pul və kateqoriya əməliyyatları bağlıdır

@@ -1,16 +1,39 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 import { router } from 'expo-router';
+import { Zap } from 'lucide-react-native';
+import { signInWithSima } from '@/services/sima';
+import { useSession } from '@/store/session';
 import { Badge, Button, ProductImage, Screen, Text } from '@/components';
 import { colors, radius, type } from '@/theme';
 
 /** 01 · Xoş gəldiniz */
 export default function Welcome() {
+  const { signIn, setKycMethod, setKycStatus } = useSession();
+  const [sima, setSima] = useState<'idle' | 'busy' | 'soon'>('idle');
+
+  async function simaLogin() {
+    setSima('busy');
+    const r = await signInWithSima();
+    if (!r.ok) { setSima(r.error === 'not_available' ? 'soon' : 'idle'); return; }
+    signIn(r.userId);
+    if (r.verified) { setKycMethod('sima'); setKycStatus('verified'); }
+    router.replace('/(tabs)');
+  }
+
   return (
     <Screen
       scroll={false}
       footer={
         <>
           <Button label="Telefon nömrəsi ilə başla" onPress={() => router.push('/phone')} testID="start-phone" />
+          <Button label="SİMA ilə daxil ol" variant="secondary" onPress={simaLogin} loading={sima === 'busy'} testID="start-sima"
+            icon={<Zap size={18} color={colors.brand.emerald} strokeWidth={2} />} />
+          {sima === 'soon' ? (
+            <Text variant="caption" color={colors.text.secondary} align="center" testID="sima-soon">
+              SİMA ilə giriş tezliklə. Hələlik telefon nömrəsi ilə daxil olun.
+            </Text>
+          ) : null}
           <Pressable onPress={() => router.push({ pathname: '/phone', params: { mode: 'login' } })} style={styles.login} hitSlop={8}>
             <Text variant="bodyMedium">Hesabım var · Daxil ol</Text>
           </Pressable>
