@@ -10,6 +10,7 @@
  * Cavab forması server ilə eynidir: supabase/functions/_shared/listing.ts
  */
 import type { StdPhoto } from './photos';
+import { supabase } from './supabase';
 
 export type ListingKind = 'tech' | 'clothing' | 'other';
 export const CONDITIONS = ['Yeni', 'Əla', 'Çox yaxşı', 'Yaxşı'] as const;
@@ -47,12 +48,9 @@ export type AnalyzeResult = {
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-/**
- * Daxil olmuş istifadəçinin JWT tokeni. Supabase auth (PR #1) birləşəndən sonra
- * services/supabase.ts-də bir sətirlə qoşulur:
- *   setAccessTokenProvider(async () => (await supabase.auth.getSession()).data.session?.access_token ?? null)
- */
-let getAccessToken: () => Promise<string | null> = async () => null;
+/** Daxil olmuş istifadəçinin JWT tokeni (Supabase sessiyası). Testlər üçün dəyişdirilə bilər. */
+let getAccessToken: () => Promise<string | null> = async () =>
+  supabase ? (await supabase.auth.getSession()).data.session?.access_token ?? null : null;
 export function setAccessTokenProvider(fn: () => Promise<string | null>) {
   getAccessToken = fn;
 }
