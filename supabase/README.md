@@ -1,11 +1,11 @@
 # Vitrin — Supabase backend
 
 ## Qurulma
-1. Supabase-də layihə: `vitrin` (region eu-central-1 / Frankfurt).
+1. Supabase layihəsi: `wdhhswvcqrmqvpqcxjnv` (https://wdhhswvcqrmqvpqcxjnv.supabase.co).
 2. Sxem: `migrations/` qovluğundakı SQL faylları (SQL Editor-da və ya `supabase db push`).
 3. Telefon girişi: **Authentication → Sign In / Providers → Phone** — Enable, SMS provider: Twilio
    (Account SID, Auth Token, Message Service SID). Bu açarları yalnız Supabase panelinə yazın, repoya yox.
-4. App: `.env.example` faylını `.env.local` adı ilə kopyalayın, URL və **anon** açarı yazın
+4. App: URL artıq `.env`-dədir; **anon** açarı `.env`-də `EXPO_PUBLIC_SUPABASE_ANON_KEY`-ə yazın
    (Project Settings → API). `service_role` açarı app-a heç vaxt qoyulmur.
 
 `.env.local` yoxdursa app mock rejimdə işləyir (sınaq kodu 123456).
