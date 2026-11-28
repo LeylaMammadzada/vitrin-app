@@ -44,7 +44,22 @@
           }
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Vitrin elan şəkilləri və şəxsiyyət təsdiqi (vəsiqə, selfie) üçün kameradan istifadə edir.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Vitrin qalereyadan seçdiyiniz şəkilləri elana əlavə edir.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

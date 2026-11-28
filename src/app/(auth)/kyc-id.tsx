@@ -1,20 +1,34 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Check, IdCard } from 'lucide-react-native';
 import { Button, NavBar, Screen, Stepper, Text } from '@/components';
+import { CameraHandle, CameraSurface } from '@/components/CameraSurface';
+import { kycCaptures } from '@/services/kyc';
 import { colors, radius } from '@/theme';
 
 type Side = 'front' | 'back';
 
 /**
- * 05 · Vəsiqə çəkimi (UI). Kamera Sprint 2-də expo-camera ilə qoşulacaq;
- * KYC provayderi (Didit / Shufti) sənədi öz SDK-sı ilə də çəkə bilər.
+ * 05 · Vəsiqə çəkimi (expo-camera, arxa kamera).
+ * Şəkillər hələlik yalnız yaddaşdadır (services/kyc.ts); KYC provayderi qoşulanda oraya gedəcək.
  */
 export default function KycIdScreen() {
   const [done, setDone] = useState<Record<Side, boolean>>({ front: false, back: false });
   const side: Side = done.front ? 'back' : 'front';
   const both = done.front && done.back;
+  const cam = useRef<CameraHandle>(null);
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  async function capture() {
+    setBusy(true);
+    const p = await cam.current?.capture();
+    kycCaptures.set(side === 'front' ? 'idFront' : 'idBack', p ?? null);
+    if (p) setPreview(p.uri);
+    setDone((d) => ({ ...d, [side]: true }));
+    setBusy(false);
+  }
 
   return (
     <Screen
@@ -24,7 +38,7 @@ export default function KycIdScreen() {
         both ? (
           <Button label="Davam et" variant="secondary" onPress={() => router.push('/selfie')} testID="id-continue" />
         ) : (
-          <Button label={side === 'front' ? 'Ön üzü çək' : 'Arxa üzü çək'} variant="secondary" onPress={() => setDone((d) => ({ ...d, [side]: true }))} testID="id-capture" />
+          <Button label={side === 'front' ? 'Ön üzü çək' : 'Arxa üzü çək'} variant="secondary" onPress={capture} loading={busy} testID="id-capture" />
         )
       }
     >
@@ -34,14 +48,15 @@ export default function KycIdScreen() {
         {both ? 'Hər iki üz hazırdır' : side === 'front' ? 'Vəsiqənin ön üzü' : 'İndi arxa üzü'}
       </Text>
       <Text variant="body" color="rgba(255,255,255,0.7)" style={{ marginTop: 6 }}>
-        Vəsiqəni çərçivəyə yerləşdirin. Kənarlar görünəndə avtomatik çəkiləcək.
+        Vəsiqəni çərçivəyə yerləşdirin, parıltı olmasın, bütün kənarlar görünsün.
       </Text>
 
-      <View style={styles.frame}>
+      <CameraSurface ref={cam} style={styles.frame}>
+        {both && preview ? <Image source={{ uri: preview }} style={StyleSheet.absoluteFill} /> : null}
         <View style={[styles.corner, styles.tl]} /><View style={[styles.corner, styles.tr]} />
         <View style={[styles.corner, styles.bl]} /><View style={[styles.corner, styles.br]} />
-        <IdCard size={56} color="rgba(255,255,255,0.35)" strokeWidth={1.4} />
-      </View>
+        {!preview ? <IdCard size={56} color="rgba(255,255,255,0.35)" strokeWidth={1.4} /> : null}
+      </CameraSurface>
 
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 20 }}>
         {(['front', 'back'] as Side[]).map((s) => (
@@ -57,7 +72,7 @@ export default function KycIdScreen() {
 
 const C = 28;
 const styles = StyleSheet.create({
-  frame: { marginTop: 28, aspectRatio: 1.586, borderRadius: radius.lg, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  frame: { marginTop: 28, aspectRatio: 1.586 },
   corner: { position: 'absolute', width: C, height: C, borderColor: colors.text.inverse },
   tl: { top: 0, left: 0, borderTopWidth: 3, borderLeftWidth: 3, borderTopLeftRadius: radius.lg },
   tr: { top: 0, right: 0, borderTopWidth: 3, borderRightWidth: 3, borderTopRightRadius: radius.lg },
