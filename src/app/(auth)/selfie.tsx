@@ -5,12 +5,13 @@ import { ScanFace } from 'lucide-react-native';
 import { Button, CheckList, NavBar, Screen, Stepper, Text } from '@/components';
 import { useSession } from '@/store/session';
 import { CameraHandle, CameraSurface } from '@/components/CameraSurface';
-import { kycCaptures } from '@/services/kyc';
+import { kycCaptures, kycFlow } from '@/services/kyc';
 import { colors } from '@/theme';
 
 /**
  * 06 · Selfie (expo-camera, ön kamera).
- * Canlılıq (liveness) yoxlaması KYC provayderində olacaq; hələlik təsdiq mock-dur.
+ * Bu ekran yalnız KYC provayderi (Didit) qoşulmayanda görünür. Backend varsa müraciət admin
+ * növbəsinə düşür (/kyc-pending), yoxdursa (demo) dərhal təsdiqlənir.
  */
 export default function SelfieScreen() {
   const { setKycStatus } = useSession();
@@ -22,6 +23,8 @@ export default function SelfieScreen() {
     kycCaptures.set('selfie', (await cam.current?.capture()) ?? null);
     await new Promise((r) => setTimeout(r, 1200));
     setLoading(false);
+    kycCaptures.clear(); // şəxsi şəkilləri yaddaşda saxlamırıq
+    if (kycFlow.target === 'remote') { setKycStatus('pending'); router.replace('/kyc-pending'); return; }
     setKycStatus('verified');
     router.replace('/verified');
   }

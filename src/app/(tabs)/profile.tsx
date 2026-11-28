@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AtSign, BadgeCheck, BarChart3, Heart, LayoutGrid, Package, Settings } from 'lucide-react-native';
+import { AtSign, BadgeCheck, BarChart3, Bell, Heart, LayoutGrid, Package, Settings } from 'lucide-react-native';
 import { Avatar, Badge, ListRow, Screen, Text } from '@/components';
 import { colors, radius } from '@/theme';
 
@@ -47,6 +47,7 @@ export default function Profile() {
 
       <View style={[styles.list, { marginBottom: 24 }]}>
         <ListRow icon={<BadgeCheck size={18} color={colors.brand.emerald} strokeWidth={1.8} />} title="Doğrulama" subtitle="Təsdiqlənmiş · SİMA" />
+        <ListRow icon={ic(Bell)} title="Bildirişlər" subtitle="Mesajlar, sifarişlər, doğrulama" onPress={() => router.push('/notifications')} testID="open-notifications" />
         <ListRow icon={ic(AtSign)} title="Instagram" subtitle="@aysel.style qoşulub" />
         <ListRow icon={ic(Settings)} title="Ayarlar" last />
       </View>

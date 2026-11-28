@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 
 export type KycMethod = 'sima' | 'id-selfie';
-export type KycStatus = 'none' | 'pending' | 'verified';
+export type KycStatus = 'none' | 'pending' | 'verified' | 'rejected';
 
 type Session = {
   phone: string | null; // yalnız yerli 9 rəqəm, məs. "501234567"
