@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AtSign, BadgeCheck, BarChart3, Heart, LayoutGrid, LogOut, Package, Settings, UserPen } from 'lucide-react-native';
+import { AtSign, BadgeCheck, BarChart3, Bell, Heart, LayoutGrid, LogOut, Package, Settings, UserPen } from 'lucide-react-native';
 import { Avatar, Badge, ListRow, Screen, Text } from '@/components';
 import { colors, radius } from '@/theme';
 import { formatPrice } from '@/data/mock';
@@ -95,6 +95,7 @@ function LiveProfile() {
         <ListRow icon={<BadgeCheck size={18} color={isSeller ? colors.brand.emerald : colors.text.tertiary} strokeWidth={1.8} />} title="Satıcı doğrulaması"
           subtitle={`${KYC_TEXT[kycStatus]}${isSeller && kycMethod ? ` · ${kycMethod === 'sima' ? 'SİMA' : 'Vəsiqə'}` : ''}`}
           onPress={isSeller || kycStatus === 'pending' ? undefined : () => router.push('/kyc')} />
+        <ListRow icon={ic(Bell)} title="Bildirişlər" subtitle="Mesajlar, sifarişlər, doğrulama" onPress={() => router.push('/notifications')} testID="open-notifications" />
         <ListRow icon={ic(UserPen)} title="Profili düzəlt" subtitle="Ad, istifadəçi adı, rayon" onPress={() => router.push('/profile-edit')} testID="edit-profile" />
         {profile?.instagram ? <ListRow icon={ic(AtSign)} title="Instagram" subtitle={`@${profile.instagram}`} /> : null}
         <ListRow icon={ic(LogOut)} title="Çıxış" onPress={() => { signOut(); router.replace('/welcome'); }} last testID="sign-out" />
@@ -146,6 +147,7 @@ function MockProfile() {
 
       <View style={[styles.list, { marginBottom: 24 }]}>
         <ListRow icon={<BadgeCheck size={18} color={colors.brand.emerald} strokeWidth={1.8} />} title="Doğrulama" subtitle="Təsdiqlənmiş · SİMA" />
+        <ListRow icon={ic(Bell)} title="Bildirişlər" subtitle="Mesajlar, sifarişlər, doğrulama" onPress={() => router.push('/notifications')} testID="open-notifications" />
         <ListRow icon={ic(AtSign)} title="Instagram" subtitle="@aysel.style qoşulub" />
         <ListRow icon={ic(Settings)} title="Ayarlar" last />
       </View>

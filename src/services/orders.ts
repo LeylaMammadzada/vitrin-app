@@ -5,13 +5,20 @@
  *   pending_payment → paid_escrow (pul bankda qorunur) → shipped → delivered → completed (pul satıcıya)
  *   mübahisə: disputed → completed | refunded;  ləğv: cancelled / refunded
  *
- * ÖDƏNİŞ HƏLƏ MOCK-dur: payOrder() bazada `mock_pay_order` RPC-ni çağırır (yalnız app_config.payments_mode='mock').
- * Bank/PSP seçiləndən sonra payOrder() PSP checkout səhifəsini açacaq, status webhook ilə dəyişəcək.
+ * Pul addımları (ödə, göndər, qəbul, ləğv, mübahisə) services/payments.ts → Edge Function `payments` ilə gedir;
+ * funksiya deploy olunmayıbsa mock RPC-lərə düşür. Ödəniş hələ MOCK-dur (app_config.payments_mode='mock').
  * Status keçidləri yalnız RPC-lərlə (SECURITY DEFINER) — app birbaşa cədvələ yaza bilmir.
  */
 import * as mock from '@/data/mock';
 import { base64ToBytes, db, friendly, LIVE, must, requireUserId, tintFor } from './db';
 import { photoUrl } from './listings';
+import * as pay from './payments';
+
+/** Pul əməliyyatları payments.ts ilə gedir (PSP rejiminə keçid avtomatik); xəta → istifadəçi mətni */
+async function money(r: Promise<pay.PayResult>) {
+  const res = await r;
+  if (!res.ok) throw new Error(pay.paymentErrorText(res.error));
+}
 
 export type OrderStatus = 'pending_payment' | 'paid_escrow' | 'shipped' | 'delivered' | 'completed' | 'disputed' | 'refunded' | 'cancelled';
 
@@ -106,7 +113,7 @@ export async function createOrder(listingId: string, delivery: Order['delivery']
 export async function payOrder(orderId: string): Promise<Order> {
   await wait(900); // bank/PSP simulyasiyası
   if (!LIVE) return mockSet(orderId, { status: 'paid_escrow', paidAt: nowIso() });
-  await must(db().rpc('mock_pay_order', { p_order: orderId }));
+  await money(pay.payOrder(orderId));
   return (await getOrder(orderId))!;
 }
 
@@ -129,14 +136,14 @@ export async function fetchMyOrders(role?: 'buyer' | 'seller'): Promise<Order[]>
 
 export async function markShipped(id: string) {
   if (!LIVE) return mockSet(id, { status: 'shipped', shippedAt: nowIso() });
-  await must(db().rpc('seller_mark_shipped', { p_order: id }));
+  await money(pay.shipOrder(id));
   return (await getOrder(id))!;
 }
 
 /** Alıcı qəbul etdi → escrow satıcıya buraxılır */
 export async function confirmOrder(id: string) {
   if (!LIVE) return mockSet(id, { status: 'completed', completedAt: nowIso(), deliveredAt: nowIso() });
-  await must(db().rpc('buyer_confirm_order', { p_order: id }));
+  await money(pay.confirmOrder(id));
   return (await getOrder(id))!;
 }
 
@@ -145,7 +152,7 @@ export async function cancelOrder(id: string) {
     const o = mockOrders.get(id);
     return mockSet(id, { status: o?.status === 'paid_escrow' ? 'refunded' : 'cancelled' });
   }
-  await must(db().rpc('cancel_order', { p_order: id }));
+  await money(pay.cancelOrder(id));
   return (await getOrder(id))!;
 }
 
@@ -174,5 +181,5 @@ export async function openDispute(orderId: string, reason: DisputeReason, messag
     if (error) throw friendly(error);
     paths.push(path);
   }
-  await must(db().rpc('open_dispute', { p_order: orderId, p_reason: reason, p_message: message, p_evidence: paths }));
+  await money(pay.openDispute(orderId, reason, message, paths));
 }

@@ -1,0 +1,29 @@
+# Supabase Edge Function-larını deploy edir (main-ə push və ya əl ilə "Run workflow").
+# Lazım olan GitHub secret: SUPABASE_ACCESS_TOKEN (supabase.com → Account → Access Tokens).
+# Funksiyaların öz gizli açarları (DIDIT_*, PUSH_WEBHOOK_SECRET və s.) Supabase-də saxlanılır, burada yox.
+name: Supabase functions
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/functions/**']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: wdhhswvcqrmqvpqcxjnv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy
+        run: |
+          # İstifadəçi tokenini funksiyalar özü yoxlayır (getUser); webhook-lar isə imza ilə qorunur
+          for fn in listing-ai kyc-start kyc-webhook payments payments-webhook push-send; do
+            [ -d "supabase/functions/$fn" ] || continue
+            supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt
+          done

@@ -5,12 +5,13 @@ import { Zap } from 'lucide-react-native';
 import { Button, CheckList, InfoBox, NavBar, Screen, Text } from '@/components';
 import { useSession } from '@/store/session';
 import { submitKyc } from '@/services/profile';
+import { kycFlow } from '@/services/kyc';
 import { colors, radius } from '@/theme';
 
 /**
  * SİMA ilə doğrulama (keçid ekranı).
  * Real inteqrasiya: SİMA tətbiqinə deep link → geri qayıdış (callback) → backend yoxlayır.
- * Sprint 1-də bu, simulyasiyadır.
+ * SİMA müqaviləsi olana qədər simulyasiyadır: backend varsa müraciət admin növbəsinə düşür.
  */
 export default function SimaScreen() {
   const { setKycStatus } = useSession();
@@ -20,10 +21,13 @@ export default function SimaScreen() {
   async function start() {
     setLoading(true);
     await new Promise((r) => setTimeout(r, 1200));
+    if (kycFlow.target === 'remote') { setLoading(false); setKycStatus('pending'); router.replace('/kyc-pending'); return; }
+    // kyc-start funksiyası deploy olunmayıbsa: müraciəti birbaşa bazaya yaz (admin paneldə təsdiqlənir).
+    // Backend yoxdursa (demo) submitKyc dərhal 'verified' qaytarır.
     try {
-      // Real rejim: müraciət "gözləmədə" yaranır, admin paneldə təsdiqlənir
-      setKycStatus(await submitKyc('sima'));
-      router.replace('/verified');
+      const s = await submitKyc('sima');
+      setKycStatus(s);
+      router.replace(s === 'pending' ? '/kyc-pending' : '/verified');
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Göndərilmədi, yenidən cəhd edin');
     } finally {

@@ -6,12 +6,13 @@ import { Button, CheckList, NavBar, Screen, Stepper, Text } from '@/components';
 import { useSession } from '@/store/session';
 import { submitKyc } from '@/services/profile';
 import { CameraHandle, CameraSurface } from '@/components/CameraSurface';
-import { kycCaptures } from '@/services/kyc';
+import { kycCaptures, kycFlow } from '@/services/kyc';
 import { colors } from '@/theme';
 
 /**
  * 06 · Selfie (expo-camera, ön kamera).
- * Canlılıq (liveness) yoxlaması KYC provayderində olacaq; hələlik təsdiq mock-dur.
+ * Bu ekran yalnız KYC provayderi (Didit) qoşulmayanda görünür. Backend varsa müraciət admin
+ * növbəsinə düşür (/kyc-pending), yoxdursa (demo) dərhal təsdiqlənir.
  */
 export default function SelfieScreen() {
   const { setKycStatus } = useSession();
@@ -23,10 +24,14 @@ export default function SelfieScreen() {
     setLoading(true);
     kycCaptures.set('selfie', (await cam.current?.capture()) ?? null);
     await new Promise((r) => setTimeout(r, 1200));
+    kycCaptures.clear(); // şəxsi şəkilləri yaddaşda saxlamırıq
+    if (kycFlow.target === 'remote') { setLoading(false); setKycStatus('pending'); router.replace('/kyc-pending'); return; }
+    // kyc-start funksiyası deploy olunmayıbsa: müraciəti birbaşa bazaya yaz (admin paneldə təsdiqlənir).
+    // Backend yoxdursa (demo) submitKyc dərhal 'verified' qaytarır.
     try {
-      // Real rejim: müraciət "gözləmədə" yaranır, admin paneldə təsdiqlənir
-      setKycStatus(await submitKyc('id-selfie'));
-      router.replace('/verified');
+      const s = await submitKyc('id-selfie');
+      setKycStatus(s);
+      router.replace(s === 'pending' ? '/kyc-pending' : '/verified');
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Göndərilmədi, yenidən cəhd edin');
     } finally {
