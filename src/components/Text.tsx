@@ -8,5 +8,5 @@ type Props = TextProps & {
 };
 
 export function Text({ variant = 'body', color = colors.text.primary, align, style, ...rest }: Props) {
-  return <RNText {...rest} style={[type[variant], { color, textAlign: align }, style]} />;
+  return <RNText {...rest} style={[type[variant], { color, textAlign: align, includeFontPadding: false }, style]} />;
 }
