@@ -20,6 +20,11 @@ else
   maestro test .maestro/ --format junit --output maestro-report.xml --test-output-dir maestro-out
 fi
 RC=$?
+# Uğursuz olanda: ekrandakı testID-lərin siyahısı (yalnız resource-id, mətn yox) — loga
+if [ $RC -ne 0 ]; then
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1
+  echo "===== ekrandakı testID-lər ====="; grep -o 'resource-id="[^"]*"' ui.xml | sort -u | head -80 || true
+fi
 kill $LOGPID 2>/dev/null
 grep -n -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS" logcat.txt | head -300 > crash-after-e2e.txt || true
 exit $RC

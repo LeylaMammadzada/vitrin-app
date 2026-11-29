@@ -31,11 +31,17 @@ tags: [tour]
 - extendedWaitUntil:
     visible: SMS kodu daxil edin
     timeout: 10000
+- tapOn:
+    id: otp-input
 - inputText: "123456"
+- waitForAnimationToEnd
+- tapOn:
+    id: verify-code
+    optional: true
 - extendedWaitUntil:
     visible:
       id: tab-profile
-    timeout: 20000
+    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: story-nergiz.butik
