@@ -40,6 +40,10 @@ const MESSAGES: Record<string, string> = {
   bad_evidence_path: 'Şəkil yüklənmədi, yenidən cəhd edin',
   'row-level security': 'İcazə yoxdur. Satmaq üçün şəxsiyyətiniz təsdiqlənməlidir.',
   duplicate: 'Bu artıq göndərilib',
+  out_of_stock: 'Bu ölçü/rəng stokda qalmayıb',
+  variant_required: 'Ölçü və rəng seçin',
+  shop_name_required: 'Mağazanın adını yazın',
+  'permission denied': 'Bu əməliyyata icazəniz yoxdur.',
 };
 
 export function friendly(e: unknown): Error {

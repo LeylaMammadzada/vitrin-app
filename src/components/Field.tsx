@@ -29,7 +29,7 @@ export function Field({ label, ai, hint, error, multiline, style, ...rest }: Pro
 const styles = StyleSheet.create({
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ai: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: colors.brand.goldSoft, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
-  input: { minHeight: controlHeight, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border.default, backgroundColor: colors.bg.surface, paddingHorizontal: 16, color: colors.text.primary },
+  input: { minHeight: controlHeight, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border.default, backgroundColor: colors.bg.surface, paddingHorizontal: 16, color: colors.text.primary },
   multi: { minHeight: 96, paddingTop: 14, paddingBottom: 14, textAlignVertical: 'top' },
   aiInput: { borderColor: '#E6D6BC' },
   err: { borderColor: colors.status.danger },

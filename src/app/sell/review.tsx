@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AlertTriangle, Sparkles } from 'lucide-react-native';
-import { Button, Chip, Field, NavBar, ProductImage, Screen, Text } from '@/components';
+import { Button, Chip, Field, NavBar, ProductImage, Screen, Text, VariantEditor, type Variant } from '@/components';
+import { t } from '@/i18n';
 import { CONDITIONS, Condition, mockAnalyze } from '@/services/listingAi';
 import { listingDraft, publishDraft, useListingDraft } from '@/store/listingDraft';
 import { COMMISSION_PCT, formatPrice, sellerNet, type SectionSlug } from '@/data/mock';
@@ -24,12 +25,16 @@ export default function Review() {
   const [spec, setSpec] = useState(ai?.sizeOrSpec ?? '');
   const [price, setPrice] = useState(ai ? String(ai.priceSuggested) : '');
   const [description, setDescription] = useState(ai?.description ?? '');
-  const [condition, setCondition] = useState<Condition>(ai?.condition ?? 'Əla');
   const { profile } = useSession();
-  const [section, setSection] = useState<SectionSlug>(profile?.isBlogger ? 'bloggers' : 'second-hand');
+  const isShop = !!profile?.isShop;
+  const [condition, setCondition] = useState<Condition>(isShop ? 'Yeni' : ai?.condition ?? 'Əla');
+  const [section, setSection] = useState<SectionSlug>(isShop ? 'mall' : profile?.isBlogger ? 'bloggers' : 'second-hand');
+  const [variants, setVariants] = useState<Variant[]>([]);
+  const [stockTotal, setStockTotal] = useState(1);
   const [publishing, setPublishing] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const sections: { id: SectionSlug; label: string }[] = [
+    ...(isShop ? [{ id: 'mall' as SectionSlug, label: 'Mağaza · Yeni' }] : []),
     { id: 'second-hand', label: '2-ci əl' },
     { id: 'handmade', label: 'Handmade' },
     ...(profile?.isBlogger ? [{ id: 'bloggers' as SectionSlug, label: 'Blogger qarderobu' }] : []),
@@ -51,7 +56,8 @@ export default function Review() {
   const photos = (draft.processed?.length ? draft.processed : draft.photos).slice(0, 8);
   const priceNum = Number(price.replace(/\D/g, ''));
   const pct = useAsync(fetchCommissionPct, []).data ?? COMMISSION_PCT;
-  const valid = title.trim().length >= 3 && priceNum > 0;
+  const stocked = section === 'mall';
+  const valid = title.trim().length >= 3 && priceNum > 0 && (!stocked || stockTotal > 0);
 
   async function next() {
     const [brand, ...model] = brandModel.trim().split(/\s+/);
@@ -59,6 +65,7 @@ export default function Review() {
       form: {
         kind, title, categoryPath: category, section, brand: [brand, ...model].filter(Boolean).join(' ') || undefined,
         color, sizeOrSpec: spec, condition, price: priceNum, description,
+        ...(section === 'mall' ? (variants.length ? { variants } : { stock: stockTotal }) : {}),
       },
     });
     if (kind === 'tech') { router.push('/sell/imei'); return; }
@@ -77,7 +84,7 @@ export default function Review() {
     <Screen header={<NavBar title="Elanı yoxlayın" />}
       footer={<>
         {err ? <Text variant="caption" color={colors.status.danger} testID="publish-error">{err}</Text> : null}
-        <Button label={kind === 'tech' ? 'Davam et · IMEI' : 'Dərc et'} onPress={next} disabled={!valid} loading={publishing} testID="review-continue" />
+        <Button label={kind === 'tech' ? t('Davam et · IMEI') : t('Dərc et')} onPress={next} disabled={!valid} loading={publishing} testID="review-continue" />
       </>}>
       <View style={styles.banner}>
         <Sparkles size={18} color={colors.brand.gold} strokeWidth={1.8} />
@@ -110,6 +117,14 @@ export default function Review() {
           <View style={{ flex: 1 }}><Field label="Rəng" ai value={color} onChangeText={setColor} /></View>
           <View style={{ flex: 1 }}><Field label={kind === 'tech' ? 'Yaddaş' : 'Ölçü'} ai value={spec} onChangeText={setSpec} /></View>
         </View>
+        {stocked && kind !== 'tech' ? (
+          <View style={{ gap: 8 }}>
+            <Text variant="eyebrow" color={colors.brand.goldDeep}>Variantlar və stok</Text>
+            <VariantEditor initialSizes={spec} initialColors={color} onChange={(v, n) => { setVariants(v); setStockTotal(n); }} />
+          </View>
+        ) : stocked ? (
+          <Field label="Stok sayı" value={String(stockTotal)} onChangeText={(x) => setStockTotal(Number(x.replace(/\D/g, '') || 0))} keyboardType="number-pad" />
+        ) : null}
         <View style={{ gap: 8 }}>
           <Text variant="captionMedium" color={colors.text.secondary}>Vəziyyət</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

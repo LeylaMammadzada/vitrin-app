@@ -15,10 +15,10 @@ export function SellerRow({ handle, fallbackName }: { handle: string; fallbackNa
   return (
     <Pressable style={styles.row} disabled={!s} testID="seller-row"
       onPress={() => s && router.push({ pathname: '/store/[handle]', params: { handle: s.handle } })}>
-      <Avatar name={name} gold={s?.blogger} tint={s?.tint[1]} />
+      <Avatar name={name} gold={s?.blogger || s?.isShop} tint={s?.tint[1]} uri={s?.avatarUrl} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-          <Text variant="bodyMedium">{name}</Text>
+          <Text raw variant="bodyMedium">{name}</Text>
           {s?.verified !== false ? <BadgeCheck size={16} color={colors.brand.emerald} strokeWidth={2} /> : null}
         </View>
         <Text variant="caption" color={colors.text.secondary}>{stats}</Text>

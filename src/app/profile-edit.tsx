@@ -5,6 +5,7 @@ import { Button, Field, NavBar, Screen, Text } from '@/components';
 import { updateMyProfile } from '@/services/profile';
 import { useSession } from '@/store/session';
 import { colors } from '@/theme';
+import { t } from '@/i18n';
 
 /** Profil: ad, istifadəçi adı (@handle), rayon, bio, Instagram */
 export default function ProfileEdit() {
@@ -38,11 +39,11 @@ export default function ProfileEdit() {
       </>}>
       <View style={{ gap: 16, marginTop: 8, paddingBottom: 12 }}>
         <Field label="Ad, soyad" value={fullName} onChangeText={setFullName} testID="profile-name" />
-        <Field label="İstifadəçi adı" value={handle} onChangeText={(t) => setHandle(t.replace(/\s/g, '').toLowerCase())} placeholder="aysel.style"
+        <Field label="İstifadəçi adı" value={handle} onChangeText={(t) => setHandle(t.replace(/\s/g, '').toLowerCase())} placeholder={t('aysel.style')}
           hint="3–30 simvol: hərf, rəqəm, nöqtə, _" error={handleOk ? undefined : 'Yalnız latın hərfləri, rəqəm, nöqtə və _'} />
-        <Field label="Rayon" value={district} onChangeText={setDistrict} placeholder="Yasamal" />
+        <Field label="Rayon" value={district} onChangeText={setDistrict} placeholder={t('Yasamal')} />
         <Field label="Haqqında" value={bio} onChangeText={setBio} multiline />
-        <Field label="Instagram" value={instagram} onChangeText={setInstagram} placeholder="@aysel.style" />
+        <Field label="Instagram" value={instagram} onChangeText={setInstagram} placeholder={t('@aysel.style')} />
       </View>
     </Screen>
   );

@@ -8,8 +8,10 @@ import { signInWithGoogle } from '@/services/google';
 import { isAppleSignInAvailable, signInWithApple } from '@/services/apple';
 import { GoogleIcon } from '@/components/GoogleIcon';
 import { useSession } from '@/store/session';
-import { Badge, Button, ProductImage, Screen, Text } from '@/components';
-import { colors, radius, type } from '@/theme';
+import { Badge, Button, ProductImage, Screen, Text, Wordmark } from '@/components';
+import { colors, radius } from '@/theme';
+
+const ph = (id: string) => `https://images.unsplash.com/photo-${id}?w=600&q=75&auto=format&fit=crop`;
 
 /** 01 · Xoş gəldiniz */
 export default function Welcome() {
@@ -108,31 +110,32 @@ export default function Welcome() {
     >
       <View style={styles.hero}>
         <View style={styles.col}>
-          <ProductImage tint={['#E3C9A6', '#F3ECE3']} style={{ flex: 1.1 }} />
+          <ProductImage tint={['#E3C9A6', '#F3ECE3']} uri={ph('1595777457583-95e059d581b8')} style={{ flex: 1.1 }} />
           <View style={{ flex: 1 }}>
-            <ProductImage tint={['#E5D3C1', '#F4EEE8']} style={{ flex: 1 }} />
+            <ProductImage tint={['#E5D3C1', '#F4EEE8']} uri={ph('1591047139829-d91aecb6caea')} style={{ flex: 1 }} />
             <View style={styles.badge}><Badge kind="verified" /></View>
           </View>
         </View>
         <View style={styles.col}>
-          <ProductImage tint={['#BFD7C9', '#F1EEE9']} style={{ flex: 0.75 }} />
-          <ProductImage tint={['#B9C3DA', '#F1EEEC']} style={{ flex: 1.25 }} />
+          <ProductImage tint={['#BFD7C9', '#F1EEE9']} uri={ph('1543163521-1bf539c55dd2')} style={{ flex: 0.75 }} />
+          <ProductImage tint={['#B9C3DA', '#F1EEEC']} uri={ph('1539008835657-9e8e9680c956')} style={{ flex: 1.25 }} />
         </View>
+        <View style={styles.heroMark}><Wordmark tone="ivory" height={44} /></View>
       </View>
 
-      <Text style={[type.logo, styles.logo]}>Vitrin</Text>
+      <Text variant="display" style={{ marginTop: 24 }}>Bakının ən zərif vitrini</Text>
       <Text variant="body" color={colors.text.secondary} style={{ marginTop: 8 }}>
-        Bakının ən səliqəli vitrini. Təsdiqlənmiş satıcılar, yoxlanılmış texnika və qorunan ödəniş.
+        Təsdiqlənmiş satıcılar, yerli butiklər, yoxlanılmış texnika və qorunan ödəniş.
       </Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, maxHeight: 420, marginTop: 12, backgroundColor: colors.brand.emerald, borderRadius: radius.xl, padding: 14, flexDirection: 'row', gap: 10 },
+  hero: { flex: 1, maxHeight: 430, marginTop: 12, backgroundColor: colors.brand.ink, borderRadius: radius.xl, padding: 12, flexDirection: 'row', gap: 10, overflow: 'hidden' },
+  heroMark: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingVertical: 18, alignItems: 'center', backgroundColor: 'rgba(18,17,21,0.72)' },
   col: { flex: 1, gap: 10 },
   badge: { position: 'absolute', left: 10, bottom: 10 },
-  logo: { fontSize: 44, lineHeight: 52, marginTop: 28, color: colors.text.primary },
   apple: { width: '100%', height: 52 },
   login: { alignItems: 'center', paddingVertical: 6 },
   link: { textDecorationLine: 'underline' },

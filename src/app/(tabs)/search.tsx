@@ -5,6 +5,7 @@ import { Button, Chip, LoadState, ProductGrid, Screen, Text, Toggle } from '@/co
 import { useAsync } from '@/hooks/useAsync';
 import { fetchFeed } from '@/services/listings';
 import { colors, controlHeight, radius, type } from '@/theme';
+import { t } from '@/i18n';
 
 const recent = ['iphone 15', 'kətan pencək', 'airpods', 'don M'];
 const conditions = ['Yeni', 'Əla', 'Çox yaxşı', 'Yaxşı'];
@@ -42,11 +43,11 @@ export default function SearchScreen() {
       <View style={styles.searchRow}>
         <View style={styles.search}>
           <Search size={20} color={colors.text.secondary} strokeWidth={1.8} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Nə axtarırsınız?" placeholderTextColor={colors.text.tertiary}
+          <TextInput value={q} onChangeText={setQ} placeholder={t('Nə axtarırsınız?')} placeholderTextColor={colors.text.tertiary}
             style={[type.body, styles.input]} returnKeyType="search" testID="search-input" />
-          {q ? <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel="Təmizlə"><X size={18} color={colors.text.tertiary} /></Pressable> : null}
+          {q ? <Pressable onPress={() => setQ('')} hitSlop={8} accessibilityLabel={t('Təmizlə')}><X size={18} color={colors.text.tertiary} /></Pressable> : null}
         </View>
-        <Pressable onPress={() => setShowFilters((v) => !v)} style={[styles.filterBtn, showFilters && styles.filterOn]} accessibilityLabel="Filtr" testID="toggle-filters">
+        <Pressable onPress={() => setShowFilters((v) => !v)} style={[styles.filterBtn, showFilters && styles.filterOn]} accessibilityLabel={t('Filtr')} testID="toggle-filters">
           <SlidersHorizontal size={20} color={showFilters ? colors.text.inverse : colors.text.primary} strokeWidth={1.8} />
           {activeCount ? <View style={styles.count}><Text variant="micro" color={colors.text.inverse}>{activeCount}</Text></View> : null}
         </Pressable>
@@ -57,8 +58,8 @@ export default function SearchScreen() {
           <View style={{ gap: 8 }}>
             <Text variant="title">Qiymət, ₼</Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              <TextInput value={min} onChangeText={(t) => setMin(t.replace(/\D/g, ''))} placeholder="Min" keyboardType="number-pad" placeholderTextColor={colors.text.tertiary} style={[type.body, styles.price]} />
-              <TextInput value={max} onChangeText={(t) => setMax(t.replace(/\D/g, ''))} placeholder="Max" keyboardType="number-pad" placeholderTextColor={colors.text.tertiary} style={[type.body, styles.price]} />
+              <TextInput value={min} onChangeText={(t) => setMin(t.replace(/\D/g, ''))} placeholder={t('Min')} keyboardType="number-pad" placeholderTextColor={colors.text.tertiary} style={[type.body, styles.price]} />
+              <TextInput value={max} onChangeText={(t) => setMax(t.replace(/\D/g, ''))} placeholder={t('Max')} keyboardType="number-pad" placeholderTextColor={colors.text.tertiary} style={[type.body, styles.price]} />
             </View>
           </View>
           <View style={{ gap: 8 }}>
@@ -109,6 +110,6 @@ const styles = StyleSheet.create({
   filterOn: { backgroundColor: colors.brand.ink, borderColor: colors.brand.ink },
   count: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.brand.emerald, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  price: { flex: 1, minWidth: 0, height: controlHeight, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border.default, backgroundColor: colors.bg.surface, paddingHorizontal: 16, color: colors.text.primary },
+  price: { flex: 1, minWidth: 0, height: controlHeight, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border.default, backgroundColor: colors.bg.surface, paddingHorizontal: 16, color: colors.text.primary },
   recent: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 });

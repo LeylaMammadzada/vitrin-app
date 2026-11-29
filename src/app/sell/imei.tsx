@@ -7,6 +7,7 @@ import { MOCK_MODE } from '@/services/auth';
 import { publishDraft, useListingDraft } from '@/store/listingDraft';
 import { colors, radius } from '@/theme';
 import { isValidImei } from '@/services/imei';
+import { t } from '@/i18n';
 
 export { isValidImei };
 
@@ -57,12 +58,12 @@ export default function ImeiScreen() {
         Telefonda *#06# yığın və ya Ayarlar › Haqqında bölməsinə baxın.
       </Text>
       <Field label="IMEI (15 rəqəm)" value={imei} onChangeText={(t) => { setImei(t.replace(/\D/g, '').slice(0, 15)); setState('idle'); }}
-        keyboardType="number-pad" placeholder="35 123456 789012 3" testID="imei-input"
+        keyboardType="number-pad" placeholder={t('35 123456 789012 3')} testID="imei-input"
         error={showError ? 'IMEI düzgün deyil. Rəqəmləri yoxlayın.' : undefined}
         hint={MOCK_MODE ? 'Sınaq üçün: 490154203237518' : undefined} />
       <View style={{ marginTop: 16 }}>
         <Field label="Batareya sağlamlığı, % (istəyə görə)" value={battery} onChangeText={(t) => setBattery(t.replace(/\D/g, '').slice(0, 3))}
-          keyboardType="number-pad" placeholder="Məs: 89" hint="iPhone: Ayarlar › Batareya › Batareya sağlamlığı. Elanda alıcıya göstərilir." testID="battery-input" />
+          keyboardType="number-pad" placeholder={t('Məs: 89')} hint="iPhone: Ayarlar › Batareya › Batareya sağlamlığı. Elanda alıcıya göstərilir." testID="battery-input" />
       </View>
 
       {state === 'failed' ? (

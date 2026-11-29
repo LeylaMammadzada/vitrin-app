@@ -21,7 +21,7 @@ export const conditionFromLabel = (label: string): DbCondition =>
 export const DEPARTMENTS = ['Qadın', 'Kişi', 'Uşaq', 'Ev', 'Texnika'] as const;
 export type Department = (typeof DEPARTMENTS)[number];
 
-type SellerJoin = { id: string; full_name: string | null; handle: string | null; kyc_status: string; is_blogger: boolean; district: string | null } | null;
+type SellerJoin = { id: string; full_name: string | null; handle: string | null; kyc_status: string; is_blogger: boolean; district: string | null; avatar_url?: string | null; is_shop?: boolean; shop_name?: string | null } | null;
 export type ListingRow = {
   id: string; seller_id: string; title: string; description: string | null; category: 'clothing' | 'tech' | 'other';
   subcategory: string | null; brand: string | null; condition: DbCondition; size: string | null; price: number;
@@ -29,9 +29,10 @@ export type ListingRow = {
   material: string | null; worn_times: number | null; retail_price: number | null; district: string | null;
   imei_verified: boolean; views: number; created_at: string; seller?: SellerJoin;
   battery_health?: number | null; import_source?: 'instagram' | null;
+  variants?: { size?: string; color?: string; stock: number }[] | null; stock?: number | null; is_stocked?: boolean | null;
 };
 
-const SELECT = '*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district)';
+const SELECT = '*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district, avatar_url, is_shop, shop_name)';
 
 export function photoUrl(path: string) {
   if (/^https?:|^data:/.test(path)) return path;
@@ -45,10 +46,15 @@ export function toProduct(r: ListingRow): Product {
     title: r.title,
     price: Number(r.price),
     seller: s?.handle ?? r.seller_id,
-    sellerName: s?.full_name ?? s?.handle ?? 'Satıcı',
+    sellerName: s?.shop_name ?? s?.full_name ?? s?.handle ?? 'Satıcı',
     sellerId: r.seller_id,
     sellerVerified: s?.kyc_status === 'verified',
     isBlogger: !!s?.is_blogger,
+    sellerAvatar: s?.avatar_url ?? undefined,
+    isShop: !!s?.is_shop,
+    variants: r.variants ?? undefined,
+    stock: r.stock ?? undefined,
+    isStocked: !!r.is_stocked,
     section: r.section,
     category: r.department,
     tint: tintFor(r.id),
@@ -87,6 +93,8 @@ export type FeedQuery = {
   imeiOnly?: boolean;
   installmentOnly?: boolean;
   limit?: number;
+  /** shops = yalnız mağaza (yeni) məhsulları, preloved = ikinci əl / blogger */
+  kind?: 'shops' | 'preloved';
 };
 
 const escapeLike = (s: string) => s.replace(/[%_\\,()]/g, (c) => `\\${c}`);
@@ -110,6 +118,8 @@ export async function fetchFeed(f: FeedQuery = {}): Promise<Product[]> {
 async function queryFeed(f: FeedQuery, normalized: boolean): Promise<Product[]> {
   let q = db().from('listings').select(SELECT).eq('status', 'active').order('created_at', { ascending: false }).limit(f.limit ?? 60);
   if (f.section) q = q.eq('section', f.section);
+  if (f.kind === 'shops') q = q.eq('section', 'mall');
+  if (f.kind === 'preloved') q = q.neq('section', 'mall');
   if (f.department && f.department !== 'Hamısı') q = q.eq('department', f.department);
   const term = f.q?.trim();
   if (term && normalized) {
@@ -174,12 +184,13 @@ type ProfileRow = {
   id: string; full_name: string | null; handle: string | null; bio: string | null; kyc_status: string; is_blogger: boolean;
   instagram: string | null; followers: number | null; district: string | null; rating: number | null; sales_count: number; avatar_url: string | null;
   review_count?: number; follower_count?: number;
+  is_shop?: boolean; shop_name?: string | null; banner_url?: string | null; shop_categories?: string[] | null;
 };
 
 const toSeller = (p: ProfileRow): Seller => ({
   id: p.id,
   handle: p.handle ?? p.id,
-  name: p.full_name ?? (p.handle ? `@${p.handle}` : 'Satıcı'),
+  name: p.shop_name ?? p.full_name ?? (p.handle ? `@${p.handle}` : 'Satıcı'),
   verified: p.kyc_status === 'verified',
   blogger: p.is_blogger,
   instagram: p.instagram ? `@${p.instagram.replace(/^@/, '')}` : undefined,
@@ -192,6 +203,10 @@ const toSeller = (p: ProfileRow): Seller => ({
   tint: tintFor(p.id),
   reviewCount: p.review_count ?? undefined,
   followerCount: p.follower_count ?? undefined,
+  avatarUrl: p.avatar_url ?? undefined,
+  isShop: !!p.is_shop,
+  bannerUrl: p.banner_url ?? undefined,
+  shopCategories: p.shop_categories ?? undefined,
 });
 
 export async function getSeller(handleOrId: string): Promise<Seller | null> {
@@ -218,11 +233,22 @@ export async function fetchMyListings(): Promise<Product[]> {
 
 export async function fetchBloggers(): Promise<Blogger[]> {
   if (!LIVE) return mock.bloggers;
-  const rows = await must(db().from('profiles').select('id, handle, followers, avatar_url').eq('is_blogger', true)
+  const rows = await must(db().from('profiles').select('id, handle, full_name, followers, avatar_url').eq('is_blogger', true)
     .is('blocked_at', null).order('followers', { ascending: false, nullsFirst: false }).limit(12));
-  return (rows as { id: string; handle: string | null; followers: number | null; avatar_url: string | null }[]).map((b) => ({
-    id: b.id, handle: b.handle ?? b.id, followers: fmtFollowers(b.followers) ?? '', tint: tintFor(b.id), avatarUrl: b.avatar_url ?? undefined,
+  return (rows as { id: string; handle: string | null; full_name: string | null; followers: number | null; avatar_url: string | null }[]).map((b) => ({
+    id: b.id, handle: b.handle ?? b.id, name: b.full_name ?? undefined, followers: fmtFollowers(b.followers) ?? '', tint: tintFor(b.id), avatarUrl: b.avatar_url ?? undefined,
   }));
+}
+
+export type Shop = { id: string; handle: string; name: string; avatarUrl?: string; bannerUrl?: string; followers?: string; rating: number; categories: string[]; tint: [string, string] };
+/** Yerli mağazalar (is_shop) — əsas səhifədəki "Mağazalar" sırası */
+export async function fetchShops(): Promise<Shop[]> {
+  if (!LIVE) return [];
+  const rows = await must(db().from('profiles').select('id, handle, full_name, shop_name, avatar_url, banner_url, followers, rating, shop_categories')
+    .eq('is_shop', true).is('blocked_at', null).order('followers', { ascending: false, nullsFirst: false }).limit(12));
+  return (rows as { id: string; handle: string | null; full_name: string | null; shop_name: string | null; avatar_url: string | null; banner_url: string | null; followers: number | null; rating: number | null; shop_categories: string[] | null }[])
+    .map((r) => ({ id: r.id, handle: r.handle ?? r.id, name: r.shop_name ?? r.full_name ?? r.handle ?? 'Mağaza', avatarUrl: r.avatar_url ?? undefined,
+      bannerUrl: r.banner_url ?? undefined, followers: fmtFollowers(r.followers), rating: Number(r.rating ?? 0), categories: r.shop_categories ?? [], tint: tintFor(r.id) }));
 }
 
 // ---------- Yeni elan ----------
@@ -241,6 +267,10 @@ export type NewListing = {
   imei?: string;
   /** Telefon: batareya sağlamlığı (%) — ekran şəklindən satıcı yazır */
   batteryHealth?: number;
+  /** Mağaza: ölçü/rəng variantları və stok (boşdursa tək məhsul) */
+  variants?: { size?: string; color?: string; stock: number }[];
+  /** Mağaza məhsulu (variantsız): stok sayı */
+  stock?: number;
   photos: StdPhoto[];
 };
 
@@ -296,6 +326,10 @@ export async function createListing(l: NewListing): Promise<{ id: string; imeiVe
     section: l.section,
     department,
     status: 'active',
+    ...(l.variants?.length ? {
+      variants: l.variants, is_stocked: true,
+      stock: l.variants.reduce((n, v) => n + Math.max(0, v.stock), 0),
+    } : l.stock != null ? { is_stocked: true, stock: Math.max(0, l.stock) } : {}),
   }).select('id').single());
   const id = (row as unknown as { id: string }).id;
   let imeiVerified = false;

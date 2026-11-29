@@ -7,6 +7,7 @@ import { formatPrice } from '@/data/mock';
 import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
 import { deleteDraft, fetchDrafts } from '@/services/listings';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 /** "Dərcə hazır": Instagram-dan idxal olunmuş qaralamalar (US-07) */
 export default function DraftsScreen() {
@@ -35,7 +36,7 @@ export default function DraftsScreen() {
               <Text variant="bodyMedium" numberOfLines={2}>{p.title}</Text>
               <Text variant="caption" color={colors.status.warning}>Təklif: {formatPrice(p.price)} · təsdiqlənməyib</Text>
             </View>
-            <Pressable onPress={() => remove(p.id)} hitSlop={8} accessibilityLabel="Qaralamanı sil" disabled={busy === p.id}>
+            <Pressable onPress={() => remove(p.id)} hitSlop={8} accessibilityLabel={t('Qaralamanı sil')} disabled={busy === p.id}>
               <Trash2 size={18} color={colors.text.tertiary} strokeWidth={1.8} />
             </Pressable>
           </Pressable>

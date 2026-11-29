@@ -8,6 +8,7 @@ import { useSession } from '@/store/session';
 import { colors, radius, shadow } from '@/theme';
 import { MAX_PHOTOS, pickFromGallery } from '@/services/photos';
 import { listingDraft } from '@/store/listingDraft';
+import { t } from '@/i18n';
 
 /** Qalereya: şəkilləri seç → 4:5 standart → AI (növü AI özü təyin edir) */
 async function fromGallery(setBusy: (b: boolean) => void) {
@@ -35,12 +36,13 @@ export default function SellStart() {
   }
   const options = [
     { id: 'camera', title: 'Şəkil çək', text: 'Ən yaxşı nəticə: AI çərçivəsi ilə', Icon: Camera, primary: true, go: () => router.push('/sell/camera') },
-    { id: 'gallery', title: 'Qalereyadan seç', text: `${MAX_PHOTOS} şəklə qədər`, Icon: Images, go: () => fromGallery(setBusy) },
-    { id: 'instagram', title: 'Instagram-dan idxal et', text: 'Postlarınızı bir anda elana çevirin', Icon: AtSign, go: () => router.push('/sell/instagram') },
+    { id: 'gallery', title: 'Qalereyadan seç', text: t('{0} şəklə qədər', MAX_PHOTOS), Icon: Images, go: () => fromGallery(setBusy) },
+    { id: 'instagram', title: 'Instagram postundan', text: 'Instagram-da saxladığınız şəkilləri seçin, AI elanı doldurur', Icon: AtSign, go: () => fromGallery(setBusy) },
   ];
   return (
     <Screen edges={['top']}>
-      <Text variant="h24" style={{ marginTop: 16 }}>Nə satırsınız?</Text>
+      <Text variant="eyebrow" color={colors.brand.goldDeep} style={{ marginTop: 16 }}>{profile?.isShop ? t('Mağaza · Yeni məhsul') : t('Pre-loved')}</Text>
+      <Text variant="display" style={{ marginTop: 4 }}>Nə satırsınız?</Text>
       <Text variant="body" color={colors.text.secondary} style={{ marginTop: 6 }}>
         Şəkil çəkin, qalanını AI doldurur: ad, kateqoriya, təsvir və qiymət təklifi.
       </Text>
@@ -55,7 +57,7 @@ export default function SellStart() {
               <Text variant="title" color={o.primary ? colors.text.inverse : colors.text.primary}>{o.title}</Text>
               <Text variant="caption" color={o.primary ? 'rgba(255,255,255,0.7)' : colors.text.secondary}>{o.text}</Text>
             </View>
-            {o.id === 'gallery' && busy ? <ActivityIndicator color={colors.text.tertiary} /> : <ChevronRight size={20} color={o.primary ? colors.text.inverse : colors.text.tertiary} strokeWidth={1.8} />}
+            {o.id !== 'camera' && busy ? <ActivityIndicator color={colors.text.tertiary} /> : <ChevronRight size={20} color={o.primary ? colors.text.inverse : colors.text.tertiary} strokeWidth={1.8} />}
           </Pressable>
         ))}
       </View>
@@ -65,6 +67,15 @@ export default function SellStart() {
           AI fonu təmizləyir və bütün şəkilləri eyni 4:5 formatına salır.
         </InfoBox>
       </View>
+      {!profile?.isShop ? (
+        <Pressable style={styles.shopCta} onPress={() => router.push('/become-shop')} testID="sell-become-shop">
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="title" color={colors.brand.ivory}>Butikiniz var?</Text>
+            <Text variant="caption" color="rgba(247,243,236,0.7)">Mağaza olun: yeni məhsullar, ölçü və stok, öz vitrininiz.</Text>
+          </View>
+          <ChevronRight size={20} color={colors.brand.foil[0]} strokeWidth={1.8} />
+        </Pressable>
+      ) : null}
     </Screen>
   );
 }
@@ -98,6 +109,7 @@ function SellerGate({ signedIn, status, blocked, onRefresh }: { signedIn: boolea
 }
 
 const styles = StyleSheet.create({
+  shopCta: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 24, padding: 16, borderRadius: radius.lg, backgroundColor: colors.brand.ink, borderWidth: 1, borderColor: colors.brand.goldDeep },
   gateIcon: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.brand.emeraldSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default },
   primary: { backgroundColor: colors.brand.ink, borderColor: colors.brand.ink, ...shadow.float },

@@ -5,6 +5,7 @@ import { Button, Field, InfoBox, NavBar, Screen, Text } from '@/components';
 import { formatIban, getPayoutAccount, isValidAzIban, normalizeIban, savePayoutAccount } from '@/services/payout';
 import { useSession } from '@/store/session';
 import { colors } from '@/theme';
+import { t } from '@/i18n';
 
 /** Satıcının pul alacağı hesab (FR-4.4) */
 export default function PayoutScreen() {
@@ -39,9 +40,9 @@ export default function PayoutScreen() {
       </>}>
       <View style={{ gap: 16, marginTop: 8 }}>
         <InfoBox>Alıcı məhsulu qəbul edəndə pul (5% komissiya çıxılmaqla) 1 iş günü ərzində bu hesaba köçürülür. Hesab sizin adınıza olmalıdır.</InfoBox>
-        <Field label="Hesab sahibi" value={holder} onChangeText={setHolder} placeholder="Ad Soyad (vəsiqədəki kimi)" testID="payout-holder" />
+        <Field label="Hesab sahibi" value={holder} onChangeText={setHolder} placeholder={t('Ad Soyad (vəsiqədəki kimi)')} testID="payout-holder" />
         <Field label="IBAN" value={iban} onChangeText={(t) => setIban(formatIban(t).slice(0, 34))} autoCapitalize="characters"
-          placeholder="AZ00 XXXX 0000 0000 0000 0000 0000" error={ibanErr} hint="Bank tətbiqində kartın “Rekvizitlər” bölməsində" testID="payout-iban" />
+          placeholder={t('AZ00 XXXX 0000 0000 0000 0000 0000')} error={ibanErr} hint="Bank tətbiqində kartın “Rekvizitlər” bölməsində" testID="payout-iban" />
         {verified ? <Text variant="caption" color={colors.brand.emerald}>Bank tərəfindən təsdiqlənib</Text>
           : iban ? <Text variant="caption" color={colors.text.secondary}>İlk köçürmədə bank hesabı təsdiqləyəcək</Text> : null}
       </View>

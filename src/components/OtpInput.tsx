@@ -2,6 +2,7 @@ import { ComponentRef, useRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { colors, radius } from '@/theme';
 import { Text } from './Text';
+import { t } from '@/i18n';
 
 type Props = { value: string; onChange: (v: string) => void; length?: number; error?: boolean };
 
@@ -12,7 +13,7 @@ type Props = { value: string; onChange: (v: string) => void; length?: number; er
 export function OtpInput({ value, onChange, length = 6, error }: Props) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
   return (
-    <Pressable onPress={() => ref.current?.focus()} accessibilityLabel="SMS kod">
+    <Pressable onPress={() => ref.current?.focus()} accessibilityLabel={t('SMS kod')}>
       <View style={styles.row}>
         {Array.from({ length }, (_, i) => {
           const active = i === value.length;

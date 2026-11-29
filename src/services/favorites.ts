@@ -49,7 +49,7 @@ export async function toggleFavorite(listingId: string): Promise<boolean> {
 export async function fetchFavorites(): Promise<Product[]> {
   if (!LIVE) return mock.products.filter((p) => ids.has(p.id));
   const rows = await must(db().from('favorites')
-    .select('created_at, listing:listings(*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district))')
+    .select('created_at, listing:listings(*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district, avatar_url, is_shop, shop_name))')
     .order('created_at', { ascending: false }));
   return (rows as unknown as { listing: ListingRow | null }[]).filter((r) => r.listing).map((r) => toProduct(r.listing!));
 }
