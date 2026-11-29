@@ -6,6 +6,15 @@ appId: az.vitrin.app
     clearState: true
     permissions:
       all: allow
+# İlk açılış: dil seçimi
+- extendedWaitUntil:
+    visible:
+      id: lang-continue
+    timeout: 20000
+- tapOn:
+    id: lang-az
+- tapOn:
+    id: lang-continue
 - tapOn:
     id: start-phone
 - tapOn:
@@ -19,5 +28,5 @@ appId: az.vitrin.app
 - inputText: ${OTP || '123456'}
 - extendedWaitUntil:
     visible:
-      id: kyc-continue
-    timeout: 10000
+      id: tab-profile
+    timeout: 15000

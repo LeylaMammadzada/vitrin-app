@@ -17,20 +17,21 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.bg.canvas },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('Əsas'), tabBarIcon: ({ color }) => <House size={23} color={color} strokeWidth={1.6} /> }} />
-      <Tabs.Screen name="search" options={{ title: t('Axtarış'), tabBarIcon: ({ color }) => <Search size={23} color={color} strokeWidth={1.6} /> }} />
+      <Tabs.Screen name="index" options={{ tabBarButtonTestID: 'tab-index', title: t('Əsas'), tabBarIcon: ({ color }) => <House size={23} color={color} strokeWidth={1.6} /> }} />
+      <Tabs.Screen name="search" options={{ tabBarButtonTestID: 'tab-search', title: t('Axtarış'), tabBarIcon: ({ color }) => <Search size={23} color={color} strokeWidth={1.6} /> }} />
       <Tabs.Screen
         name="sell"
         options={{
           title: '',
+          tabBarButtonTestID: 'tab-sell',
           tabBarAccessibilityLabel: t('Sat'),
           tabBarIcon: () => (
             <View style={styles.sell}><Plus size={22} color={colors.brand.foil[0]} strokeWidth={2} /></View>
           ),
         }}
       />
-      <Tabs.Screen name="messages" options={{ title: t('Mesajlar'), tabBarIcon: ({ color }) => <MessageCircle size={23} color={color} strokeWidth={1.6} /> }} />
-      <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: ({ color }) => <User size={23} color={color} strokeWidth={1.6} /> }} />
+      <Tabs.Screen name="messages" options={{ tabBarButtonTestID: 'tab-messages', title: t('Mesajlar'), tabBarIcon: ({ color }) => <MessageCircle size={23} color={color} strokeWidth={1.6} /> }} />
+      <Tabs.Screen name="profile" options={{ tabBarButtonTestID: 'tab-profile', title: t('Profil'), tabBarIcon: ({ color }) => <User size={23} color={color} strokeWidth={1.6} /> }} />
     </Tabs>
   );
 }

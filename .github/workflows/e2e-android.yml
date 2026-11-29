@@ -65,5 +65,7 @@ jobs:
             crash.txt
             crash-after-e2e.txt
             launch.png
+            t*.png
+            *.png
             maestro-report.xml
             maestro-out/

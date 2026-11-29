@@ -93,10 +93,10 @@ export default function ProductScreen() {
           ))}
         </ScrollView>
         <SafeAreaView edges={['top']} style={styles.overlay} pointerEvents="box-none">
-          <IconButton label={t('Geri')} onPress={() => router.back()}><ChevronLeft size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+          <IconButton testID="back" label={t('Geri')} onPress={() => router.back()}><ChevronLeft size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {!mine ? <IconButton label={t('Şikayət et')} onPress={() => router.push({ pathname: '/report', params: { type: 'listing', id: p.id, title: p.title } })}><Flag size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton> : null}
-            <IconButton label={t('Paylaş')} onPress={() => setSharing(true)}><Share2 size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+            <IconButton testID="share" label={t('Paylaş')} onPress={() => setSharing(true)}><Share2 size={18} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
           </View>
         </SafeAreaView>
         <View style={styles.stdPhoto}><Camera size={12} color={colors.text.primary} strokeWidth={2} /><Text variant="micro">Standart foto</Text></View>
@@ -130,7 +130,7 @@ export default function ProductScreen() {
             <View style={{ gap: 8 }}>
               <Text variant="captionMedium" color={colors.text.secondary}>{p.kind === 'tech' ? t('Yaddaş') : t('Ölçü')}</Text>
               <View style={styles.chips}>
-                {sizes.map((sz) => <Chip key={sz} label={sz} selected={size === sz} onPress={() => setSize(sz)} disabled={stockOf(sz, color) === 0} />)}
+                {sizes.map((sz) => <Chip key={sz} label={sz} selected={size === sz} onPress={() => setSize(sz)} testID={`size-${sz}`} raw disabled={stockOf(sz, color) === 0} />)}
               </View>
             </View>
           ) : null}
@@ -138,7 +138,7 @@ export default function ProductScreen() {
             <View style={{ gap: 8 }}>
               <Text variant="captionMedium" color={colors.text.secondary}>{t('Rəng')}</Text>
               <View style={styles.chips}>
-                {colorsList.map((c) => <Chip key={c} label={c} selected={color === c} onPress={() => setColor(c)} disabled={stockOf(size, c) === 0} />)}
+                {colorsList.map((c) => <Chip key={c} label={c} selected={color === c} onPress={() => setColor(c)} testID={`color-${c}`} raw disabled={stockOf(size, c) === 0} />)}
               </View>
             </View>
           ) : null}

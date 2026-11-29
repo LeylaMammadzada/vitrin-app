@@ -57,7 +57,7 @@ export default function StoreScreen() {
         <ProductImage tint={s.tint} uri={s.bannerUrl ?? list[0]?.photoUrls?.[0]} iconSize={0} style={[styles.cover, s.isShop && styles.coverShop]} />
         <View style={styles.coverShade} />
         <View style={[styles.back, { top: insets.top + 8 }]}>
-          <IconButton label={t('Geri')} onPress={() => router.back()}><ChevronLeft size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+          <IconButton testID="back" label={t('Geri')} onPress={() => router.back()}><ChevronLeft size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
         </View>
         <View style={[styles.shareBtn, { top: insets.top + 8 }]}>
           <IconButton label={t('Vitrini paylaş')} onPress={share}><Share2 size={20} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
