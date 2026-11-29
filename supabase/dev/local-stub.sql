@@ -11,7 +11,7 @@ create table auth.users (id uuid primary key default gen_random_uuid(), phone te
   raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{}', created_at timestamptz default now(),
   updated_at timestamptz default now(), deleted_at timestamptz, banned_until timestamptz, encrypted_password text,
   phone_confirmed_at timestamptz, email_confirmed_at timestamptz, last_sign_in_at timestamptz,
-  is_anonymous boolean default false, instance_id uuid, aud text, role text);
+  is_anonymous boolean default false, confirmation_token text, recovery_token text, email_change_token_new text, email_change text, instance_id uuid, aud text, role text);
 create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users on delete cascade, provider text, provider_id text, identity_data jsonb, created_at timestamptz default now(), updated_at timestamptz default now(), last_sign_in_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create function auth.role() returns text language sql stable as $$ select current_setting('request.jwt.claim.role', true) $$;
