@@ -28,6 +28,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // Google (OAuth) girişi üçün: qayıdışda ?code=... gəlir, exchangeCodeForSession ilə sessiyaya çevrilir
+        flowType: 'pkce',
       },
     })
   : null;
