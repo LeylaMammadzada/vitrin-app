@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { goHome } from '@/navigation';
 import { router } from 'expo-router';
 import { IdCard, Zap } from 'lucide-react-native';
 import { Badge, Button, CheckList, NavBar, Screen, Text } from '@/components';
 import { KycMethod, useSession } from '@/store/session';
+import { startKyc } from '@/services/kyc';
 import { colors, radius } from '@/theme';
 
 const options: { id: KycMethod; title: string; text: string; Icon: typeof Zap; iconBg: string; recommended?: boolean }[] = [
@@ -13,11 +15,24 @@ const options: { id: KycMethod; title: string; text: string; Icon: typeof Zap; i
 
 /** 04 · KYC seçimi */
 export default function KycChoice() {
-  const { kycMethod, setKycMethod } = useSession();
+  const { kycMethod, setKycMethod, setKycStatus } = useSession();
   const selected = kycMethod ?? 'sima';
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  function next() {
+  async function next() {
     setKycMethod(selected);
+    setError(null);
+    setLoading(true);
+    const r = await startKyc(selected);
+    setLoading(false);
+    if ('error' in r) {
+      setError(r.error === 'unauthorized' ? 'Əvvəlcə nömrənizlə daxil olun.' : 'Yoxlamanı başlatmaq alınmadı. Yenidən cəhd edin.');
+      return;
+    }
+    if (r.next === 'verified') { setKycStatus('verified'); router.replace('/verified'); return; }
+    if (r.next === 'didit') { setKycStatus('pending'); router.replace('/kyc-pending'); return; }
+    // 'camera' (provayder açarı hələ yoxdur) və 'local' (demo): öz ekranlarımız
     router.push(selected === 'sima' ? '/sima' : '/kyc-id');
   }
 
@@ -29,7 +44,8 @@ export default function KycChoice() {
           <Text variant="caption" color={colors.text.tertiary} align="center">
             Məlumatlarınız şifrələnir və yalnız yoxlama üçün istifadə olunur.
           </Text>
-          <Button label="Davam et" onPress={next} testID="kyc-continue" />
+          {error ? <Text variant="caption" color={colors.status.danger} align="center">{error}</Text> : null}
+          <Button label="Davam et" onPress={next} loading={loading} testID="kyc-continue" />
           <Pressable onPress={() => goHome()} style={{ alignItems: 'center', paddingVertical: 4 }} hitSlop={8}>
             <Text variant="captionMedium" color={colors.text.secondary}>Sonra · əvvəlcə alış-veriş edim</Text>
           </Pressable>

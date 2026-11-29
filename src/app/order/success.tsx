@@ -10,7 +10,7 @@ import { colors, radius } from '@/theme';
 /** 23 · Ödəniş uğurlu */
 export default function PaymentSuccess() {
   useBackToHome();
-  const { id = 'p1', total = '0' } = useLocalSearchParams<{ id?: string; total?: string }>();
+  const { id = 'o1', total = '0' } = useLocalSearchParams<{ id?: string; total?: string }>();
   return (
     <Screen footer={
       <>
@@ -22,12 +22,12 @@ export default function PaymentSuccess() {
         <View style={styles.ring}><ShieldCheck size={40} color={colors.text.inverse} strokeWidth={1.8} /></View>
         <Text variant="h24" align="center" style={{ marginTop: 20 }}>Ödəniş qəbul olundu</Text>
         <Text variant="body" color={colors.text.secondary} align="center" style={{ marginTop: 6 }}>
-          {formatPrice(Number(total))} bankda qorunur. Məhsulu qəbul edənə qədər satıcıya keçmir.
+          {formatPrice(Number(total))} qorunur (sınaq ödənişi, bank hələ qoşulmayıb). Məhsulu qəbul edənə qədər satıcıya keçmir.
         </Text>
       </View>
       <View style={styles.card}>
         <Timeline steps={[
-          { title: 'Ödənildi', meta: 'Bu gün, 14:05', state: 'done' },
+          { title: 'Ödənildi', meta: 'İndi', state: 'done' },
           { title: 'Satıcı göndərir', meta: '24 saat ərzində', state: 'current' },
           { title: 'Siz qəbul edirsiniz', meta: 'Məhsulu yoxlayın', state: 'todo' },
           { title: 'Pul satıcıya keçir', state: 'todo' },

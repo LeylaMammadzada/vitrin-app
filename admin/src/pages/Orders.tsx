@@ -5,6 +5,7 @@ import { Badge, Button, Empty, PageHeader, ReasonDialog, Tabs } from '../compone
 import type { AdminUser, DisputeReason, OrderStatus } from '../data/types';
 
 const STATUS: Record<OrderStatus, [string, 'neutral' | 'success' | 'warning' | 'danger' | 'info']> = {
+  pending_payment: ['Ödəniş gözlənilir', 'neutral'],
   paid_escrow: ['Ödənilib · escrow', 'info'],
   shipped: ['Yoldadır', 'info'],
   delivered: ['Çatdırılıb', 'warning'],

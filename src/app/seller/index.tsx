@@ -1,7 +1,99 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, Chip, NavBar, ProductImage, Screen, Text } from '@/components';
+import { StyleSheet, View , Pressable } from 'react-native';
+import { router } from 'expo-router';
+import { Button, Chip, LoadState, NavBar, ProductImage, Screen, Text } from '@/components';
+import { formatPrice } from '@/data/mock';
+import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
+import { LIVE } from '@/services/db';
+import { fetchMyListings, setListingStatus } from '@/services/listings';
+import { fetchMyOrders, markShipped, STATUS_LABEL } from '@/services/orders';
+import { useSession } from '@/store/session';
 import { colors, radius } from '@/theme';
+
+/** 29 · Satıcı paneli */
+export default function SellerDashboard() {
+  return LIVE ? <LiveSellerDashboard /> : <MockSellerDashboard />;
+}
+
+function LiveSellerDashboard() {
+  const { profile } = useSession();
+  const orders = useAsync(() => fetchMyOrders('seller'), []);
+  const listings = useAsync(() => fetchMyListings(), []);
+  useReloadOnFocus(orders.reload);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const toShip = (orders.data ?? []).filter((o) => o.status === 'paid_escrow');
+  const other = (orders.data ?? []).filter((o) => o.status !== 'paid_escrow').slice(0, 10);
+  const mine = listings.data ?? [];
+  const views = mine.reduce((s, l) => s + (l.views ?? 0), 0);
+
+  async function ship(id: string) {
+    setBusy(id); setErr(null);
+    try { await markShipped(id); await orders.reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Alınmadı'); } finally { setBusy(null); }
+  }
+  async function toggle(id: string, status?: string) {
+    setBusy(id); setErr(null);
+    try { await setListingStatus(id, status === 'active' ? 'archived' : 'active'); await listings.reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Alınmadı'); } finally { setBusy(null); }
+  }
+
+  return (
+    <Screen header={<NavBar title="Satıcı paneli" />}>
+      <View style={styles.grid}>
+        <Stat label="Baxış" value={String(views)} note="bütün elanlar" />
+        <Stat label="Satış" value={String(profile?.salesCount ?? 0)} />
+        <Stat label="Gözləyən" value={String(toShip.length)} note="göndərin" warn={toShip.length > 0} />
+        <Stat label="Aktiv elan" value={String(mine.filter((l) => l.status === 'active').length)} />
+      </View>
+      {err ? <Text variant="caption" color={colors.status.danger} style={{ marginTop: 10 }}>{err}</Text> : null}
+
+      <Text variant="h20" style={{ marginTop: 24, marginBottom: 12 }}>Göndərilməli sifarişlər</Text>
+      <LoadState loading={orders.loading && !orders.data} error={orders.error} onRetry={orders.reload} empty={!orders.loading && !toShip.length} emptyTitle="Gözləyən sifariş yoxdur" />
+      <View style={{ gap: 10 }}>
+        {toShip.map((o) => (
+          <Pressable key={o.id} style={styles.order} onPress={() => router.push({ pathname: '/order/[id]', params: { id: o.id } })}>
+            <ProductImage tint={o.tint} uri={o.photoUrl} iconSize={0} style={styles.thumb} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="bodyMedium" numberOfLines={1}>{o.title}</Text>
+              <Text variant="caption" color={colors.status.warning}>Ödənildi · 24 saat ərzində göndərin</Text>
+            </View>
+            <View style={{ width: 96 }}><Button label="Göndər" loading={busy === o.id} onPress={() => ship(o.id)} testID={`ship-${o.number}`} /></View>
+          </Pressable>
+        ))}
+      </View>
+
+      {other.length ? <Text variant="h20" style={{ marginTop: 24, marginBottom: 12 }}>Son sifarişlər</Text> : null}
+      <View style={{ gap: 10 }}>
+        {other.map((o) => (
+          <Pressable key={o.id} style={styles.order} onPress={() => router.push({ pathname: '/order/[id]', params: { id: o.id } })}>
+            <ProductImage tint={o.tint} uri={o.photoUrl} iconSize={0} style={styles.thumb} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="bodyMedium" numberOfLines={1}>{o.title}</Text>
+              <Text variant="caption" color={colors.text.secondary}>{STATUS_LABEL[o.status]}</Text>
+            </View>
+            <Text variant="title">{formatPrice(o.amount)}</Text>
+          </Pressable>
+        ))}
+      </View>
+
+      <Text variant="h20" style={{ marginTop: 24, marginBottom: 12 }}>Elanlarım</Text>
+      <LoadState loading={listings.loading && !listings.data} error={listings.error} empty={!listings.loading && !mine.length} emptyTitle="Hələ elan yoxdur" />
+      <View style={{ gap: 10, marginBottom: 24 }}>
+        {mine.map((l) => (
+          <Pressable key={l.id} style={styles.order} onPress={() => router.push({ pathname: '/product/[id]', params: { id: l.id } })}>
+            <ProductImage tint={l.tint} uri={l.photoUrls?.[0]} iconSize={0} style={styles.thumb} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text variant="bodyMedium" numberOfLines={1}>{l.title}</Text>
+              <Text variant="caption" color={colors.text.secondary}>{formatPrice(l.price)} · {l.views ?? 0} baxış · {{ active: 'aktiv', archived: 'gizli', reserved: 'rezerv', sold: 'satılıb', draft: 'qaralama' }[l.status ?? 'active']}</Text>
+            </View>
+            {l.status === 'active' || l.status === 'archived' ? (
+              <View style={{ width: 96 }}><Button label={l.status === 'active' ? 'Gizlət' : 'Aktiv et'} variant="secondary" loading={busy === l.id} onPress={() => toggle(l.id, l.status)} /></View>
+            ) : null}
+          </Pressable>
+        ))}
+      </View>
+    </Screen>
+  );
+}
 
 type Range = '7' | '30' | 'all';
 const stats: Record<Range, { views: string; viewsD: string; sales: string; salesD: string }> = {
@@ -17,8 +109,8 @@ const pending = [
   { id: 'o2', title: 'Trikotaj jaket, S', left: '20 saat qalıb', urgent: false, tint: ['#B9D3C4', '#EEF2EE'] as [string, string] },
 ];
 
-/** 29 · Satıcı paneli */
-export default function SellerDashboard() {
+/** 29 · Satıcı paneli — mock (demo) */
+function MockSellerDashboard() {
   const [range, setRange] = useState<Range>('7');
   const [sent, setSent] = useState<string[]>([]);
   const s = stats[range];

@@ -59,7 +59,16 @@
           "photosPermission": "Vitrin qalereyadan seçdiyiniz şəkilləri elana əlavə edir.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#0E5E4E",
+          "defaultChannel": "orders"
+        }
+      ],
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

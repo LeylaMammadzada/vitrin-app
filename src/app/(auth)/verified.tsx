@@ -10,21 +10,24 @@ import { colors, radius, shadow } from '@/theme';
 /** 07 · Təsdiqləndi */
 export default function Verified() {
   useBackToHome();
-  const { phone } = useSession();
+  const { phone, kycStatus } = useSession();
+  const pending = kycStatus === 'pending';
   return (
     <Screen
       footer={
         <>
-          <Button label="Satmağa başla" onPress={() => goHome('/(tabs)/sell')} testID="start-selling" />
+          {pending ? null : <Button label="Satmağa başla" onPress={() => goHome('/(tabs)/sell')} testID="start-selling" />}
           <Button label="Vitrinə bax" variant="ghost" onPress={() => goHome()} />
         </>
       }
       contentStyle={{ alignItems: 'center', justifyContent: 'center' }}
     >
       <View style={styles.ring}><View style={styles.check}><Check size={44} color={colors.text.inverse} strokeWidth={2.6} /></View></View>
-      <Text variant="h24" align="center" style={{ marginTop: 24 }}>Təsdiqləndiniz!</Text>
+      <Text variant="h24" align="center" style={{ marginTop: 24 }}>{pending ? 'Müraciət göndərildi' : 'Təsdiqləndiniz!'}</Text>
       <Text variant="body" color={colors.text.secondary} align="center" style={{ marginTop: 6 }}>
-        Profilinizdə artıq “Təsdiqlənmiş” nişanı var. Alıcılar bunu hər elanınızda görəcək.
+        {pending
+          ? 'Şəxsiyyətiniz yoxlanılır (adətən bir neçə saat). Təsdiqlənən kimi elan yerləşdirə biləcəksiniz.'
+          : 'Profilinizdə artıq “Təsdiqlənmiş” nişanı var. Alıcılar bunu hər elanınızda görəcək.'}
       </Text>
 
       <View style={styles.preview}>
@@ -32,7 +35,7 @@ export default function Verified() {
         <View style={{ flex: 1, gap: 6 }}>
           <Text variant="title">Sizin profiliniz</Text>
           <Text variant="caption" color={colors.text.secondary}>{phone ? `+994 ${formatAzPhone(phone)}` : 'Yeni satıcı'}</Text>
-          <Badge kind="verified" />
+          {pending ? <Text variant="captionMedium" color={colors.status.warning}>Yoxlanılır</Text> : <Badge kind="verified" />}
         </View>
       </View>
     </Screen>

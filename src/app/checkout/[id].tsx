@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CreditCard, Handshake, ShieldCheck, Truck, WalletCards } from 'lucide-react-native';
-import { Button, NavBar, ProductImage, RadioCard, Screen, Text } from '@/components';
-import { DELIVERY_FEE, formatPrice, installment, products } from '@/data/mock';
+import { Button, Field, LoadState, NavBar, ProductImage, RadioCard, Screen, Text } from '@/components';
+import { DELIVERY_FEE, formatPrice, installment } from '@/data/mock';
+import { useAsync } from '@/hooks/useAsync';
+import { getListing } from '@/services/listings';
+import { createOrder, payOrder } from '@/services/orders';
 import { colors, radius } from '@/theme';
 
 type Delivery = 'courier' | 'meetup';
@@ -12,18 +15,32 @@ type Pay = 'card' | 'installment';
 /** 22 · Checkout */
 export default function Checkout() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const p = products.find((x) => x.id === id) ?? products[0];
+  const q = useAsync(() => getListing(id), [id]);
   const [delivery, setDelivery] = useState<Delivery>('courier');
   const [pay, setPay] = useState<Pay>('card');
+  const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const p = q.data;
+  if (!p) return <Screen header={<NavBar title="Sifariş" />}><LoadState loading={q.loading} error={q.error} empty={!q.loading} emptyTitle="Elan tapılmadı" onRetry={q.reload} /></Screen>;
+
   const fee = delivery === 'courier' ? DELIVERY_FEE : 0;
   const total = p.price + fee;
+  const needsAddress = delivery === 'courier' && address.trim().length < 5;
 
   async function submit() {
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 1200)); // bank / PSP simulyasiyası
-    setLoading(false);
-    router.replace({ pathname: '/order/success', params: { id: p.id, total: String(total) } });
+    setLoading(true); setErr(null);
+    try {
+      // 1) sifariş yaranır, elan rezerv olunur (qiymət serverdə elandan götürülür)
+      const order = await createOrder(p!.id, delivery, pay, delivery === 'courier' ? address.trim() : undefined);
+      // 2) MOCK ödəniş: bank partnyoru seçiləndən sonra burada PSP checkout açılacaq
+      const paid = await payOrder(order.id);
+      router.replace({ pathname: '/order/success', params: { id: paid.id, total: String(paid.total) } });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Ödəniş alınmadı');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -34,12 +51,13 @@ export default function Checkout() {
             <Text variant="body" color={colors.text.secondary}>Cəmi</Text>
             <Text variant="h20">{formatPrice(total)}</Text>
           </View>
-          <Button label={`Ödə · ${formatPrice(total)}`} variant="emerald" onPress={submit} loading={loading} testID="pay"
+          {err ? <Text variant="caption" color={colors.status.danger} testID="pay-error">{err}</Text> : null}
+          <Button label={`Ödə · ${formatPrice(total)}`} variant="emerald" onPress={submit} loading={loading} disabled={needsAddress} testID="pay"
             icon={<ShieldCheck size={18} color={colors.text.inverse} strokeWidth={2} />} />
         </View>
       }>
       <View style={styles.item}>
-        <ProductImage tint={p.tint} iconSize={16} style={styles.thumb} />
+        <ProductImage tint={p.tint} uri={p.photoUrls?.[0]} iconSize={16} style={styles.thumb} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text variant="bodyMedium" numberOfLines={2}>{p.title}</Text>
           <Text variant="title">{formatPrice(p.price)}</Text>
@@ -54,12 +72,14 @@ export default function Checkout() {
           icon={<Handshake size={20} color={colors.text.primary} strokeWidth={1.8} />} testID="delivery-meetup" />
       </View>
       {delivery === 'courier' ? (
-        <Text variant="caption" color={colors.text.secondary} style={{ marginTop: 8 }}>Ünvan: Nizami küç. 45, mənzil 12</Text>
+        <View style={{ marginTop: 10 }}>
+          <Field label="Çatdırılma ünvanı (Bakı)" value={address} onChangeText={setAddress} placeholder="Nizami küç. 45, mənzil 12" testID="address" />
+        </View>
       ) : null}
 
       <Text variant="title" style={styles.h}>Ödəniş</Text>
       <View style={{ gap: 10 }}>
-        <RadioCard title="Bank kartı" subtitle="•••• 4821" selected={pay === 'card'} onPress={() => setPay('card')}
+        <RadioCard title="Bank kartı" subtitle="Sınaq ödənişi · bank seçilməyib" selected={pay === 'card'} onPress={() => setPay('card')}
           icon={<CreditCard size={20} color={colors.text.primary} strokeWidth={1.8} />} />
         <RadioCard title="Taksit" subtitle="Bank kartı ilə, faizsiz" right={`${installment(p.price)} ₼/ay`} selected={pay === 'installment'} onPress={() => setPay('installment')}
           icon={<WalletCards size={20} color={colors.text.primary} strokeWidth={1.8} />} testID="pay-installment" />

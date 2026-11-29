@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Chip, NavBar, ProductGrid, Screen, Text } from '@/components';
-import { categories, products, sections, SectionSlug } from '@/data/mock';
+import { Chip, LoadState, NavBar, ProductGrid, Screen, Text } from '@/components';
+import { categories, sections, SectionSlug } from '@/data/mock';
+import { useAsync } from '@/hooks/useAsync';
+import { fetchFeed } from '@/services/listings';
 import { colors, screenPadding } from '@/theme';
 
 /** 09/10 · Bölmə səhifəsi (2-ci əl, Yeni · Mall, Handmade, Bloggerlər) çip filtri ilə */
@@ -11,10 +13,8 @@ export default function SectionScreen() {
   const section = sections.find((s) => s.slug === slug) ?? sections[0];
   const [cat, setCat] = useState<string>('Hamısı');
 
-  const list = useMemo(
-    () => products.filter((p) => p.section === section.slug && (cat === 'Hamısı' || p.category === cat)),
-    [section.slug, cat],
-  );
+  const q = useAsync(() => fetchFeed({ section: section.slug, department: cat }), [section.slug, cat]);
+  const list = q.data ?? [];
 
   return (
     <Screen header={<NavBar title={section.title} />}>
@@ -22,7 +22,7 @@ export default function SectionScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips} contentContainerStyle={styles.chipRow}>
         {categories.map((c) => <Chip key={c} label={c} selected={c === cat} onPress={() => setCat(c)} />)}
       </ScrollView>
-      {list.length ? (
+      {q.loading || q.error ? <LoadState loading={q.loading} error={q.error} onRetry={q.reload} /> : list.length ? (
         <ProductGrid products={list} />
       ) : (
         <View style={styles.empty}>

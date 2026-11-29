@@ -1,14 +1,21 @@
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Bell, Camera, Hand, MapPin, Search, Star, Store, Tag } from 'lucide-react-native';
-import { EscrowBanner, IconButton, ProductGrid, ProductImage, Screen, SectionHeader, Text } from '@/components';
-import { bloggers, products, sections } from '@/data/mock';
+import { EscrowBanner, IconButton, LoadState, ProductGrid, ProductImage, Screen, SectionHeader, Text } from '@/components';
+import { sections } from '@/data/mock';
+import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
+import { fetchBloggers, fetchFeed } from '@/services/listings';
 import { colors, controlHeight, radius, screenPadding, shadow, type } from '@/theme';
 
 const sectionIcons = { tag: Tag, store: Store, hand: Hand, star: Star };
 
 /** 08 · Əsas səhifə */
 export default function Home() {
+  const feed = useAsync(() => fetchFeed({ limit: 40 }), []);
+  const bloggersQ = useAsync(() => fetchBloggers(), []);
+  useReloadOnFocus(feed.reload);
+  const products = feed.data ?? [];
+  const bloggers = bloggersQ.data ?? [];
   return (
     <Screen edges={['top']}>
       <View style={styles.top}>
@@ -43,21 +50,23 @@ export default function Home() {
 
       <View style={{ marginTop: 16 }}><EscrowBanner /></View>
 
-      <View style={{ marginTop: 28 }}>
+      {bloggers.length ? <View style={{ marginTop: 28 }}>
         <SectionHeader title="Blogger qarderobları" action="Hamısı" onAction={() => router.push({ pathname: '/section/[slug]', params: { slug: 'bloggers' } })} />
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bloggerScroll} contentContainerStyle={styles.bloggerRow}>
+      </View> : null}
+      {bloggers.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bloggerScroll} contentContainerStyle={styles.bloggerRow}>
         {bloggers.map((b) => (
           <Pressable key={b.id} style={styles.blogger} testID={`blogger-${b.handle}`}
             onPress={() => router.push({ pathname: '/store/[handle]', params: { handle: b.handle } })}>
-            <View style={styles.ring}><ProductImage tint={b.tint} iconSize={0} style={styles.avatar} /></View>
+            <View style={styles.ring}><ProductImage tint={b.tint} uri={b.avatarUrl} iconSize={0} style={styles.avatar} /></View>
             <Text variant="caption" numberOfLines={1}>{b.handle}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </ScrollView> : null}
 
       <View style={{ marginTop: 24, marginBottom: 16 }}><SectionHeader title="Sizin üçün" /></View>
-      <ProductGrid products={products} />
+      <LoadState loading={feed.loading && !feed.data} error={feed.error} onRetry={feed.reload}
+        empty={!products.length} emptyTitle="Hələ elan yoxdur" emptyText="İlk elanı siz yerləşdirin: “Sat” bölməsinə keçin." />
+      {products.length ? <ProductGrid products={products} /> : null}
       <View style={{ height: 24 }} />
     </Screen>
   );

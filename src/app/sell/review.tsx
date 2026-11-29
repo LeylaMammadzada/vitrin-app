@@ -4,7 +4,9 @@ import { router } from 'expo-router';
 import { AlertTriangle, Sparkles } from 'lucide-react-native';
 import { Button, Chip, Field, NavBar, ProductImage, Screen, Text } from '@/components';
 import { CONDITIONS, Condition, mockAnalyze } from '@/services/listingAi';
-import { useListingDraft } from '@/store/listingDraft';
+import { listingDraft, publishDraft, useListingDraft } from '@/store/listingDraft';
+import type { SectionSlug } from '@/data/mock';
+import { useSession } from '@/store/session';
 import { colors, radius } from '@/theme';
 
 const fmt = (n: number) => n.toLocaleString('ru-RU').replace(/,/g, ' ');
@@ -21,6 +23,15 @@ export default function Review() {
   const [price, setPrice] = useState(ai ? String(ai.priceSuggested) : '');
   const [description, setDescription] = useState(ai?.description ?? '');
   const [condition, setCondition] = useState<Condition>(ai?.condition ?? 'Əla');
+  const { profile } = useSession();
+  const [section, setSection] = useState<SectionSlug>(profile?.isBlogger ? 'bloggers' : 'second-hand');
+  const [publishing, setPublishing] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const sections: { id: SectionSlug; label: string }[] = [
+    { id: 'second-hand', label: '2-ci əl' },
+    { id: 'handmade', label: 'Handmade' },
+    ...(profile?.isBlogger ? [{ id: 'bloggers' as SectionSlug, label: 'Blogger qarderobu' }] : []),
+  ];
 
   // Birbaşa bu ekrana gəlinibsə (deep link / demo) mock ilə doldur
   useEffect(() => {
@@ -39,14 +50,32 @@ export default function Review() {
   const priceNum = Number(price.replace(/\D/g, ''));
   const valid = title.trim().length >= 3 && priceNum > 0;
 
-  function next() {
-    if (kind === 'tech') router.push('/sell/imei');
-    else router.replace({ pathname: '/sell/published', params: { title, price: String(priceNum) } });
+  async function next() {
+    const [brand, ...model] = brandModel.trim().split(/\s+/);
+    listingDraft.update({
+      form: {
+        kind, title, categoryPath: category, section, brand: [brand, ...model].filter(Boolean).join(' ') || undefined,
+        color, sizeOrSpec: spec, condition, price: priceNum, description,
+      },
+    });
+    if (kind === 'tech') { router.push('/sell/imei'); return; }
+    setPublishing(true); setErr(null);
+    try {
+      const { id } = await publishDraft();
+      router.replace({ pathname: '/sell/published', params: { id, title, price: String(priceNum), photo: photos[0]?.uri ?? '' } });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Dərc olunmadı');
+    } finally {
+      setPublishing(false);
+    }
   }
 
   return (
     <Screen header={<NavBar title="Elanı yoxlayın" />}
-      footer={<Button label={kind === 'tech' ? 'Davam et · IMEI' : 'Dərc et'} onPress={next} disabled={!valid} testID="review-continue" />}>
+      footer={<>
+        {err ? <Text variant="caption" color={colors.status.danger} testID="publish-error">{err}</Text> : null}
+        <Button label={kind === 'tech' ? 'Davam et · IMEI' : 'Dərc et'} onPress={next} disabled={!valid} loading={publishing} testID="review-continue" />
+      </>}>
       <View style={styles.banner}>
         <Sparkles size={18} color={colors.brand.gold} strokeWidth={1.8} />
         <Text variant="captionMedium" style={{ flex: 1 }}>
@@ -82,6 +111,12 @@ export default function Review() {
           <Text variant="captionMedium" color={colors.text.secondary}>Vəziyyət</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {CONDITIONS.map((c) => <Chip key={c} label={c} selected={c === condition} onPress={() => setCondition(c)} />)}
+          </View>
+        </View>
+        <View style={{ gap: 8 }}>
+          <Text variant="captionMedium" color={colors.text.secondary}>Bölmə</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {sections.map((s) => <Chip key={s.id} label={s.label} selected={s.id === section} onPress={() => setSection(s.id)} />)}
           </View>
         </View>
         <Field label="Qiymət, ₼" ai value={price} onChangeText={(t) => setPrice(t.replace(/\D/g, ''))} keyboardType="number-pad"

@@ -60,7 +60,7 @@ export interface Listing {
   id: string;
   seller_id: string;
   title: string;
-  category: 'clothing' | 'tech';
+  category: 'clothing' | 'tech' | 'other';
   subcategory: string;
   brand?: string;
   condition: 'new' | 'like_new' | 'good' | 'fair';
@@ -76,6 +76,7 @@ export interface Listing {
 }
 
 export type OrderStatus =
+  | 'pending_payment'
   | 'paid_escrow' // pul bankda saxlanılır
   | 'shipped'
   | 'delivered'
