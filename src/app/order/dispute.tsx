@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View , Image } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ImagePlus, ShieldCheck } from 'lucide-react-native';
-import { Image } from 'react-native';
 import { Button, Field, NavBar, RadioCard, Screen, Text } from '@/components';
 import { DISPUTE_REASONS, DisputeReason, openDispute } from '@/services/orders';
 import { pickFromGallery, StdPhoto } from '@/services/photos';

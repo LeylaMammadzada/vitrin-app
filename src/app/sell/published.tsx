@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { goHome } from '@/navigation';
+import { useBackToHome } from '@/hooks/useHardwareBack';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Badge, Button, ProductImage, Screen, Text } from '@/components';
@@ -8,6 +9,7 @@ import { colors, radius, shadow } from '@/theme';
 
 /** 21 · Elan dərc olundu */
 export default function Published() {
+  useBackToHome();
   const { id, title = 'Elan', price = '0', photo } = useLocalSearchParams<{ id?: string; title?: string; price?: string; photo?: string }>();
   return (
     <Screen contentStyle={{ justifyContent: 'center' }}

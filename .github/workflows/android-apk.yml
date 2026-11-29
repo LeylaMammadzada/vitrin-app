@@ -1,0 +1,80 @@
+# Android test APK (Expo hesabı lazım deyil).
+# GitHub-un Ubuntu runner-ində Android SDK hazırdır: prebuild -> gradle assembleRelease.
+# APK debug açarı ilə imzalanır: telefona birbaşa quraşdırmaq üçündür, Google Play üçün DEYİL
+# (Play üçün: eas build -p android --profile production -> .aab).
+name: Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 'Hansı branch/commit yığılsın (boş = bu branch). Məs. açıq PR-ın branch-ı'
+        required: false
+        default: ''
+  push:
+    branches: ['main', 'claude/**']
+    paths-ignore: ['admin/**', '**/*.md', 'docs/**', 'legal-site/**']
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Paketlər
+        run: npm ci
+
+      - name: Android layihəsini yarat (CNG)
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: APK yığ (release, yalnız arm64 — kiçik fayl, müasir telefonlar)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+
+      - name: Faylı adlandır
+        id: apk
+        run: |
+          SHORT=$(git rev-parse --short HEAD)
+          NAME="vitrin-${SHORT}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$NAME"
+          ls -lh "$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "short=$SHORT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitrin-android-apk
+          path: ${{ steps.apk.outputs.name }}
+          retention-days: 30
+
+      - name: Pre-release (telefondan yükləmək üçün)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-${{ github.run_number }}"
+          gh release create "$TAG" "${{ steps.apk.outputs.name }}" \
+            --prerelease --target "$(git rev-parse HEAD)" \
+            --title "Android test APK #${{ github.run_number }} (${{ steps.apk.outputs.short }})" \
+            --notes "Mənbə: ${{ inputs.source_ref || github.ref_name }}. Test rejimi: SMS kodu 123456. Debug açarı ilə imzalanıb — yalnız test üçün."

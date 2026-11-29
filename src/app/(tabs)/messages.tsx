@@ -15,7 +15,8 @@ export default function Messages() {
   const { userId } = useSession();
   const q = useAsync(() => fetchConversations(), [userId]);
   useReloadOnFocus(q.reload);
-  useEffect(() => subscribeInbox(() => q.reload()), [q.reload]);
+  const { reload } = q;
+  useEffect(() => subscribeInbox(() => reload()), [reload]);
   const chats = q.data ?? [];
   const list = chats.filter((c) => c.role === role);
   const count = (r: Role) => chats.filter((c) => c.role === r).length;

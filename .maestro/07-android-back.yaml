@@ -1,0 +1,33 @@
+appId: az.vitrin.app
+name: Android sistem "geri" düyməsi
+tags: [android]
+---
+# Yalnız Android: ödəniş uğurlu ekranından "geri" ödənişə yox, vitrinə aparmalıdır
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow: subflows/login.yaml
+      - runFlow: subflows/kyc-sima.yaml
+      # Təsdiqləndi ekranından geri → selfie/SİMA-ya qayıtmır
+      - back
+      - assertNotVisible: SİMA-nı aç
+      - assertVisible:
+          id: section-second-hand
+      - tapOn:
+          id: section-second-hand
+      - tapOn:
+          index: 0
+          text: ".*₼"
+      - tapOn:
+          id: buy
+      - tapOn:
+          id: pay
+      - extendedWaitUntil:
+          visible: Ödəniş qəbul olundu
+          timeout: 15000
+      - back
+      - assertNotVisible:
+          id: pay
+      - assertVisible:
+          id: section-second-hand

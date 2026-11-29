@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AtSign, Camera, ChevronRight, Images, Sparkles } from 'lucide-react-native';
+import { AtSign, Camera, ChevronRight, Images, Sparkles , ShieldCheck } from 'lucide-react-native';
 import { Button, InfoBox, Screen, Text } from '@/components';
 import { LIVE } from '@/services/db';
 import { useSession } from '@/store/session';
-import { ShieldCheck } from 'lucide-react-native';
 import { colors, radius, shadow } from '@/theme';
 import { MAX_PHOTOS, pickFromGallery } from '@/services/photos';
 import { listingDraft } from '@/store/listingDraft';

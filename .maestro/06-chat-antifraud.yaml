@@ -1,0 +1,23 @@
+appId: az.vitrin.app
+name: Çat — mesaj və telefon nömrəsi xəbərdarlığı
+tags: [chat, antifraud]
+---
+- runFlow: subflows/login.yaml
+- runFlow: subflows/kyc-sima.yaml
+- tapOn: Vitrinə bax
+- tapOn: Mesajlar
+- tapOn:
+    id: chat-c1
+- tapOn:
+    id: chat-input
+- inputText: "Salam, ölçü M var?"
+- tapOn:
+    id: chat-send
+- assertVisible: Salam, ölçü M var?
+# Telefon nömrəsi paylaşanda xəbərdarlıq
+- tapOn:
+    id: chat-input
+- inputText: "Nömrəm 050 123 45 67"
+- assertVisible:
+    id: chat-warning
+- takeScreenshot: 06-chat-warning

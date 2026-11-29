@@ -6,8 +6,8 @@ import { Avatar, Button, IconButton, LoadState, NavBar, ProductImage, Screen, Te
 import { formatPrice } from '@/data/mock';
 import { useAsync } from '@/hooks/useAsync';
 import { ChatMessage, fetchMessages, getConversation, looksSensitive, sendMessage, subscribeMessages } from '@/services/chat';
-type Msg = ChatMessage;
 import { colors, radius, type } from '@/theme';
+type Msg = ChatMessage;
 
 /** 27 · Çat: yuxarıda məhsul kartı, qiymət təklifi balonu, nömrə/kart paylaşanda xəbərdarlıq */
 export default function ChatScreen() {

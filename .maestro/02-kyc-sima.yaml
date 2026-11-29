@@ -1,0 +1,11 @@
+appId: az.vitrin.app
+name: KYC — SİMA ilə doğrulama
+tags: [smoke, kyc]
+---
+- runFlow: subflows/login.yaml
+- runFlow: subflows/kyc-sima.yaml
+- assertVisible: Təsdiqlənmiş
+- tapOn:
+    id: start-selling
+- assertVisible: Şəkil çək
+- takeScreenshot: 02-kyc-sima-ok

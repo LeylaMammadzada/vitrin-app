@@ -1,0 +1,11 @@
+appId: az.vitrin.app
+---
+- tapOn:
+    id: kyc-sima
+- tapOn:
+    id: kyc-continue
+- tapOn:
+    id: open-sima
+- extendedWaitUntil:
+    visible: Təsdiqləndiniz!
+    timeout: 10000

@@ -1,0 +1,33 @@
+appId: az.vitrin.app
+name: Checkout (escrow ödəniş)
+tags: [smoke, checkout]
+---
+- runFlow: subflows/login.yaml
+- runFlow: subflows/kyc-sima.yaml
+- tapOn: Vitrinə bax
+- tapOn:
+    id: section-second-hand
+- tapOn:
+    index: 0
+    text: ".*₼"
+- extendedWaitUntil:
+    visible:
+      id: buy
+    timeout: 10000
+- tapOn:
+    id: buy
+- assertVisible: Çatdırılma
+- tapOn:
+    id: delivery-meetup
+- assertVisible: Pulsuz
+- tapOn:
+    id: delivery-courier
+- tapOn:
+    id: pay
+- extendedWaitUntil:
+    visible: Ödəniş qəbul olundu
+    timeout: 15000
+- assertVisible: .*bankda qorunur.*
+- tapOn:
+    id: track-order
+- takeScreenshot: 05-checkout-ok

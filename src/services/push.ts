@@ -27,10 +27,12 @@ Notifications.setNotificationHandler({
 async function ensureAndroidChannels() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync('orders', {
-    name: 'Sifarişlər və ödənişlər', importance: Notifications.AndroidImportance.HIGH, lightColor: '#0E5E4E',
+    name: 'Sifarişlər və ödənişlər', lightColor: '#0E5E4E',
+    importance: Notifications.AndroidImportance.HIGH, // eslint-disable-line import/namespace
   });
   await Notifications.setNotificationChannelAsync('messages', {
-    name: 'Mesajlar', importance: Notifications.AndroidImportance.HIGH, lightColor: '#0E5E4E',
+    name: 'Mesajlar', lightColor: '#0E5E4E',
+    importance: Notifications.AndroidImportance.HIGH, // eslint-disable-line import/namespace
   });
 }
 

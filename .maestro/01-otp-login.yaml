@@ -1,0 +1,38 @@
+appId: az.vitrin.app
+name: OTP ilə giriş
+tags: [smoke, auth]
+---
+- launchApp:
+    clearState: true
+- assertVisible: Telefon nömrəsi ilə başla
+- tapOn:
+    id: start-phone
+# Mənfi hal: naməlum prefiks -> düymə deaktiv
+- tapOn:
+    id: phone-input
+- inputText: "401234567"
+- tapOn:
+    id: send-code
+- assertVisible: Telefon nömrəniz
+- eraseText: 15
+# Müsbət hal
+- inputText: "519212393"
+- assertVisible: 51 921 23 93
+- tapOn:
+    id: send-code
+- extendedWaitUntil:
+    visible: SMS kodu daxil edin
+    timeout: 10000
+- assertVisible: .*•• 93.*
+# Yanlış kod
+- inputText: "000000"
+- extendedWaitUntil:
+    visible: Kod yanlışdır. Yenidən yoxlayın.
+    timeout: 5000
+# Düzgün kod
+- inputText: "123456"
+- extendedWaitUntil:
+    visible:
+      id: kyc-continue
+    timeout: 10000
+- takeScreenshot: 01-otp-ok
