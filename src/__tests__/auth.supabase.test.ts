@@ -30,7 +30,9 @@ describe('auth — Supabase rejimi', () => {
 
   it.each([
     [{ status: 429, code: 'over_sms_send_rate_limit' }, 'rate_limited'],
-    [{ code: 'phone_provider_disabled' }, 'invalid_phone'],
+    [{ status: 400, code: 'phone_provider_disabled' }, 'sms_unavailable'],
+    [{ status: 500, code: 'sms_send_failed' }, 'sms_unavailable'],
+    [{ status: 400, code: 'validation_failed' }, 'invalid_phone'],
     [{ status: 0, message: 'Network request failed' }, 'network'],
   ])('göndərmə xətası %j → %s', async (err, expected) => {
     mockSignIn.mockResolvedValue({ error: err });

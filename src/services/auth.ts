@@ -45,7 +45,7 @@ export const toE164 = (localDigits: string) => `+994${localDigits}`;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type AuthError = 'invalid_phone' | 'invalid_code' | 'rate_limited' | 'network';
+export type AuthError = 'invalid_phone' | 'invalid_code' | 'rate_limited' | 'sms_unavailable' | 'network';
 
 type Fail = { ok: false; error: AuthError };
 
@@ -53,7 +53,9 @@ function mapError(e: { status?: number; code?: string; message?: string }, fallb
   const code = e.code ?? '';
   if (e.status === 429 || code.includes('rate_limit')) return 'rate_limited';
   if (code === 'otp_expired' || code === 'invalid_credentials') return 'invalid_code';
-  if (code.includes('phone')) return 'invalid_phone';
+  // Supabase-də Phone provider söndürülüb və ya SMS provayderi (Twilio) qurulmayıb: nömrə səhv deyil
+  if (code === 'phone_provider_disabled' || code === 'sms_send_failed') return 'sms_unavailable';
+  if (code === 'validation_failed' || code === 'invalid_phone' || code.includes('phone')) return 'invalid_phone';
   if (e.status === 0 || e.message?.toLowerCase().includes('network')) return 'network';
   return fallback;
 }

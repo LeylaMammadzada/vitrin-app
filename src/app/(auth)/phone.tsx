@@ -3,9 +3,17 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Lock } from 'lucide-react-native';
 import { Button, InfoBox, NavBar, Screen, Text } from '@/components';
-import { digitsOnly, formatAzPhone, isValidAzPhone, sendOtp } from '@/services/auth';
+import { AuthError, digitsOnly, formatAzPhone, isValidAzPhone, sendOtp } from '@/services/auth';
 import { useSession } from '@/store/session';
 import { colors, controlHeight, radius, type } from '@/theme';
+
+const PHONE_ERRORS: Record<AuthError, string> = {
+  invalid_phone: 'Nömrə düzgün deyil. Məsələn: 50 123 45 67',
+  invalid_code: 'Kod yanlışdır.',
+  rate_limited: 'Çox cəhd edildi. Bir neçə dəqiqə sonra yenidən yoxlayın.',
+  sms_unavailable: 'SMS ilə giriş hazırda əlçatan deyil. Google ilə davam edin və ya bir az sonra yoxlayın.',
+  network: 'Bağlantı xətası. Yenidən cəhd edin.',
+};
 
 /** 02 · Telefon nömrəsi */
 export default function PhoneScreen() {
@@ -22,7 +30,7 @@ export default function PhoneScreen() {
     const res = await sendOtp(digits);
     setLoading(false);
     if (!res.ok) {
-      setError(res.error === 'invalid_phone' ? 'Nömrə düzgün deyil. Məsələn: 50 123 45 67' : 'Bağlantı xətası. Yenidən cəhd edin.');
+      setError(PHONE_ERRORS[res.error] ?? PHONE_ERRORS.network);
       return;
     }
     setPhone(digits);
