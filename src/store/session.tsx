@@ -4,6 +4,7 @@ import { supabase } from '@/services/supabase';
 import { setAccessTokenProvider } from '@/services/listingAi';
 import { getMyProfile, MyProfile } from '@/services/profile';
 import { clearFavorites, loadFavorites } from '@/services/favorites';
+import { completeGoogleRedirect } from '@/services/google';
 
 export type KycMethod = 'sima' | 'id-selfie';
 export type KycStatus = 'none' | 'pending' | 'verified' | 'rejected';
@@ -57,7 +58,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!supabase) return;
     let alive = true;
-    supabase.auth.getSession().then(async ({ data }) => {
+    const sb = supabase;
+    // Web: Google-dan qayıdışda ?code=... varsa əvvəlcə sessiyanı tamamla
+    completeGoogleRedirect().catch(() => null).then(() => sb.auth.getSession()).then(async ({ data }) => {
       if (!alive) return;
       const u = data.session?.user;
       if (u) {
