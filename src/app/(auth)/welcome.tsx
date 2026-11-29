@@ -1,9 +1,11 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { Zap } from 'lucide-react-native';
 import { signInWithSima } from '@/services/sima';
 import { signInWithGoogle } from '@/services/google';
+import { isAppleSignInAvailable, signInWithApple } from '@/services/apple';
 import { GoogleIcon } from '@/components/GoogleIcon';
 import { useSession } from '@/store/session';
 import { Badge, Button, ProductImage, Screen, Text } from '@/components';
@@ -15,6 +17,26 @@ export default function Welcome() {
   const [sima, setSima] = useState<'idle' | 'busy' | 'soon'>('idle');
   const [google, setGoogle] = useState<'idle' | 'busy'>('idle');
   const [googleErr, setGoogleErr] = useState<string | null>(null);
+  const [appleAvailable, setAppleAvailable] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    isAppleSignInAvailable().then((v) => { if (alive) setAppleAvailable(v); });
+    return () => { alive = false; };
+  }, []);
+
+  async function appleLogin() {
+    setGoogleErr(null);
+    const r = await signInWithApple();
+    if (!r.ok) {
+      if (r.error === 'not_enabled') setGoogleErr('Apple ilə giriş hələ aktiv edilməyib. Telefon nömrəsi ilə davam edin.');
+      else if (r.error === 'network') setGoogleErr('Apple ilə daxil olmaq alınmadı. Yenidən cəhd edin.');
+      return;
+    }
+    signIn(r.userId);
+    await refreshProfile();
+    router.replace('/(tabs)');
+  }
 
   async function googleLogin() {
     setGoogle('busy');
@@ -47,6 +69,16 @@ export default function Welcome() {
       footer={
         <>
           <Button label="Telefon nömrəsi ilə başla" onPress={() => router.push('/phone')} testID="start-phone" />
+          {Platform.OS === 'ios' && appleAvailable ? (
+            <AppleAuthentication.AppleAuthenticationButton
+              buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+              cornerRadius={radius.control}
+              style={styles.apple}
+              onPress={appleLogin}
+              testID="start-apple"
+            />
+          ) : null}
           <Button label="Google ilə davam et" variant="secondary" onPress={googleLogin} loading={google === 'busy'} testID="start-google"
             icon={<GoogleIcon size={18} />} />
           {googleErr ? (
@@ -101,6 +133,7 @@ const styles = StyleSheet.create({
   col: { flex: 1, gap: 10 },
   badge: { position: 'absolute', left: 10, bottom: 10 },
   logo: { fontSize: 44, lineHeight: 52, marginTop: 28, color: colors.text.primary },
+  apple: { width: '100%', height: 52 },
   login: { alignItems: 'center', paddingVertical: 6 },
   link: { textDecorationLine: 'underline' },
 });

@@ -63,6 +63,7 @@ Kod: `src/services/google.ts` (OAuth + PKCE, `expo-web-browser`). Gizli açar ap
 
 - Test APK: hər push-dan sonra GitHub **Releases → apk-N** (və ya Actions → Android APK → Artifacts). Expo hesabı lazım deyil.
 - Google Play prosesi, Data safety cavabları və buraxılış yoxlama siyahısı: [`docs/android-release.md`](docs/android-release.md).
+- iOS TestFlight (Kamranın Apple hesabı ilə, Mac lazım deyil): [`docs/ios-testflight.md`](docs/ios-testflight.md), GitHub → Actions → **iOS TestFlight**.
 
 ## QA
 

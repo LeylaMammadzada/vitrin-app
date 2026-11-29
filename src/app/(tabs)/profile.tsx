@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AtSign, BadgeCheck, BarChart3, Bell, FileText, Heart, LayoutGrid, LogOut, Package, Settings, ShieldCheck, UserPen } from 'lucide-react-native';
+import { AtSign, BadgeCheck, BarChart3, Bell, FileText, Heart, LayoutGrid, LogOut, Package, Settings, ShieldCheck, Trash2, UserPen } from 'lucide-react-native';
 import { Avatar, Badge, ListRow, Screen, Text } from '@/components';
 import { colors, radius } from '@/theme';
 import { formatPrice } from '@/data/mock';
@@ -91,7 +91,7 @@ function LiveProfile() {
         <ListRow icon={ic(Heart)} title="Seçilmişlər" subtitle={`${favs.size} məhsul`} onPress={() => router.push('/favorites')} last testID="open-favorites" />
       </View>
 
-      <View style={[styles.list, { marginBottom: 24 }]}>
+      <View style={styles.list}>
         <ListRow icon={<BadgeCheck size={18} color={isSeller ? colors.brand.emerald : colors.text.tertiary} strokeWidth={1.8} />} title="Satıcı doğrulaması"
           subtitle={`${KYC_TEXT[kycStatus]}${isSeller && kycMethod ? ` · ${kycMethod === 'sima' ? 'SİMA' : 'Vəsiqə'}` : ''}`}
           onPress={isSeller || kycStatus === 'pending' ? undefined : () => router.push('/kyc')} />
@@ -99,6 +99,11 @@ function LiveProfile() {
         <ListRow icon={ic(UserPen)} title="Profili düzəlt" subtitle="Ad, istifadəçi adı, rayon" onPress={() => router.push('/profile-edit')} testID="edit-profile" />
         {profile?.instagram ? <ListRow icon={ic(AtSign)} title="Instagram" subtitle={`@${profile.instagram}`} /> : null}
         <ListRow icon={ic(LogOut)} title="Çıxış" onPress={() => { signOut(); router.replace('/welcome'); }} last testID="sign-out" />
+      </View>
+      <View style={[styles.list, { marginBottom: 24 }]}>
+        <ListRow icon={ic(ShieldCheck)} title="Məxfilik siyasəti" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })} testID="open-privacy" />
+        <ListRow icon={ic(FileText)} title="İstifadə şərtləri" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} testID="open-terms" />
+        <ListRow icon={<Trash2 size={18} color={colors.status.danger} strokeWidth={1.8} />} title="Hesabı sil" onPress={() => router.push('/account-delete')} testID="open-delete-account" last />
       </View>
     </Screen>
   );
@@ -141,7 +146,7 @@ function MockProfile() {
       <View style={styles.list}>
         <ListRow icon={ic(BarChart3)} title="Satıcı paneli" subtitle="Baxışlar, satışlar, gözləyən sifarişlər" onPress={() => router.push('/seller')} testID="open-seller" />
         <ListRow icon={ic(LayoutGrid)} title="Elanlarım" subtitle="12 aktiv · 3 qaralama" />
-        <ListRow icon={ic(Package)} title="Sifarişlərim" subtitle="1 yolda" onPress={() => router.push({ pathname: '/order/[id]', params: { id: 'p1' } })} />
+        <ListRow icon={ic(Package)} title="Sifarişlərim" subtitle="Aldıqlarım və satdıqlarım" onPress={() => router.push('/orders')} testID="open-orders" />
         <ListRow icon={ic(Heart)} title="Seçilmişlər" subtitle="24 məhsul" last />
       </View>
 
@@ -154,7 +159,8 @@ function MockProfile() {
 
       <View style={[styles.list, { marginTop: 0, marginBottom: 24 }]}>
         <ListRow icon={ic(ShieldCheck)} title="Məxfilik siyasəti" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })} testID="open-privacy" />
-        <ListRow icon={ic(FileText)} title="İstifadə şərtləri" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} testID="open-terms" last />
+        <ListRow icon={ic(FileText)} title="İstifadə şərtləri" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} testID="open-terms" />
+        <ListRow icon={<Trash2 size={18} color={colors.status.danger} strokeWidth={1.8} />} title="Hesabı sil" onPress={() => router.push('/account-delete')} testID="open-delete-account" last />
       </View>
     </Screen>
   );
