@@ -67,7 +67,7 @@ export function Dashboard({ go }: { go: (p: Page) => void }) {
               );
             })}
           </svg>
-          <p className="muted small">Bu gün: {stats[stats.length - 1].orders} sifariş</p>
+          <p className="muted small">Bu gün: {stats.at(-1)?.orders ?? 0} sifariş</p>
         </div>
       </section>
 
@@ -118,7 +118,7 @@ function Funnel() {
     if (!LIVE) return;
     sb().rpc('admin_funnel', { p_days: 30 }).then(({ data, error }) => {
       if (error) { setErr(error.message.includes('admin_funnel') ? 'Analitika miqrasiyası (20261129110000) hələ işlədilməyib' : error.message); return; }
-      setRows(Object.fromEntries((data as { step: string; users: number }[]).map((r) => [r.step, Number(r.users)])));
+      setRows(Object.fromEntries(((data ?? []) as { step: string; users: number }[]).map((r) => [r.step, Number(r.users)])));
     });
   }, []);
   const top = Math.max(1, ...Object.values(rows ?? {}));
