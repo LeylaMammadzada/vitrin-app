@@ -22,8 +22,10 @@ fi
 RC=$?
 # Uğursuz olanda: ekrandakı testID-lərin siyahısı (yalnız resource-id, mətn yox) — loga
 if [ $RC -ne 0 ]; then
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml ui.xml >/dev/null 2>&1
-  echo "===== ekrandakı testID-lər ====="; grep -o 'resource-id="[^"]*"' ui.xml | sort -u | head -80 || true
+  echo "===== ekrandakı testID-lər ====="
+  maestro hierarchy 2>/dev/null > ui.json || true
+  grep -o '"resource-id" *: *"[^"]*"' ui.json | sort -u | head -80 || true
+  for w in "SMS kodu" "Kod yanlış" "Profil" "Mağazalar" "Xəta" "permission" "Yenidən"; do grep -q "$w" ui.json && echo "ekranda: $w"; done
 fi
 kill $LOGPID 2>/dev/null
 grep -n -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS" logcat.txt | head -300 > crash-after-e2e.txt || true
