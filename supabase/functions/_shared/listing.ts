@@ -35,3 +35,45 @@ export const LISTING_SCHEMA = {
 } as const;
 
 export type ListingKind = 'tech' | 'clothing' | 'other';
+
+/** AI cavabı (LISTING_SCHEMA) */
+export type AiListingOut = {
+  kind: ListingKind; title: string; category: string; brand: string; model: string; color: string; sizeOrSpec: string;
+  condition: (typeof CONDITIONS)[number]; description: string; priceMin: number; priceMax: number; priceSuggested: number;
+  confidence: number; warnings: string[];
+};
+
+const CONDITION_DB: Record<string, 'new' | 'like_new' | 'good' | 'fair'> = { 'Yeni': 'new', 'Əla': 'like_new', 'Çox yaxşı': 'good', 'Yaxşı': 'fair' };
+const DEPARTMENTS = ['Qadın', 'Kişi', 'Uşaq', 'Ev', 'Texnika'];
+
+/** Caption-da "120 azn", "120₼", "qiymət: 120" → 120 (yoxdursa null) */
+export function priceFromCaption(caption: string): number | null {
+  const m = caption.match(/(\d{1,5})\s*(?:azn|₼|manat|man\b)/i) ?? caption.match(/qiym[əe]t\w*\s*[:\-]?\s*(\d{1,5})/i);
+  const n = m ? Number(m[1]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/**
+ * AI cavabı → listings sətri (qaralama). App-dakı splitCategory() ilə eyni qayda.
+ * Qiymət: caption-dakı qiymət, yoxdursa AI tövsiyəsi. Qaralama satıcı qiyməti təsdiqləyənə qədər dərc olunmur.
+ */
+export function aiToListingRow(l: AiListingOut, caption = '') {
+  const parts = l.category.split(/›|>|\//).map((s) => s.trim()).filter(Boolean);
+  const top = DEPARTMENTS.find((d) => d.toLowerCase() === parts[0]?.toLowerCase());
+  const department = l.kind === 'tech' ? 'Texnika' : top ?? (l.kind === 'other' ? 'Ev' : 'Qadın');
+  const sub = l.kind === 'tech' ? (top === 'Texnika' ? parts[1] : parts[0]) : (top ? parts[1] : parts[0]);
+  const phone = l.kind === 'tech' && /telefon|phone|iphone|galaxy/i.test(`${sub} ${l.title}`);
+  return {
+    title: l.title.slice(0, 120),
+    description: l.description || null,
+    category: l.kind,
+    subcategory: phone ? 'Telefonlar' : sub ?? null,
+    brand: l.brand || null,
+    color: l.color || null,
+    size: l.sizeOrSpec || null,
+    condition: CONDITION_DB[l.condition] ?? 'good',
+    price: priceFromCaption(caption) ?? Math.max(1, l.priceSuggested || 1),
+    section: 'bloggers',
+    department,
+  };
+}

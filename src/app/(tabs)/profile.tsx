@@ -69,7 +69,7 @@ function LiveProfile() {
               <Text variant="caption" color="rgba(255,255,255,0.7)">Satışlardan</Text>
               <Text variant="display" color={colors.text.inverse}>{formatPrice(earned)}</Text>
             </View>
-            <View style={[styles.payout, { opacity: 0.5 }]}><Text variant="captionMedium" color={colors.brand.ink}>Karta köçür · tezliklə</Text></View>
+            <Pressable style={styles.payout} onPress={() => router.push('/payout')} testID="payout"><Text variant="captionMedium" color={colors.brand.ink}>Hesabım</Text></Pressable>
           </View>
           <View style={styles.split}>
             <View style={{ flex: 1 }}>
@@ -131,7 +131,7 @@ function MockProfile() {
             <Text variant="caption" color="rgba(255,255,255,0.7)">Balans</Text>
             <Text variant="display" color={colors.text.inverse}>1 240 ₼</Text>
           </View>
-          <Pressable style={styles.payout}><Text variant="captionMedium" color={colors.brand.ink}>Karta köçür</Text></Pressable>
+          <Pressable style={styles.payout} onPress={() => router.push('/payout')}><Text variant="captionMedium" color={colors.brand.ink}>Hesabım</Text></Pressable>
         </View>
         <View style={styles.split}>
           <View style={{ flex: 1 }}>

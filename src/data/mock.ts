@@ -36,6 +36,10 @@ export type Product = {
   color?: string;
   createdAt?: string;
   views?: number;
+  /** Telefon: batareya sağlamlığı, % */
+  batteryHealth?: number;
+  /** Instagram-dan idxal olunubsa */
+  importSource?: 'instagram';
 };
 
 export type Seller = {
@@ -52,6 +56,8 @@ export type Seller = {
   replyTime: string;
   district: string;
   tint: [string, string];
+  reviewCount?: number;
+  followerCount?: number;
 };
 
 export type Blogger = { id: string; handle: string; followers: string; tint: [string, string]; avatarUrl?: string };
