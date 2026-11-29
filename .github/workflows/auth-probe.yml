@@ -1,0 +1,19 @@
+# Supabase telefon girişinin işlədiyini yoxlayır (test nömrəsi, SMS göndərilmir). Əl ilə və ya bu fayl dəyişəndə.
+name: Auth probe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/auth-probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OTP göndər + təsdiqlə (test nömrəsi)
+        run: |
+          set -a; . ./.env; set +a
+          U="$EXPO_PUBLIC_SUPABASE_URL/auth/v1"
+          H=(-H "apikey: $EXPO_PUBLIC_SUPABASE_ANON_KEY" -H "Content-Type: application/json")
+          echo "== settings (external.phone)"; curl -s "$U/settings" "${H[@]}" | jq '{phone: .external.phone, sms_provider, phone_autoconfirm, disable_signup}'
+          echo "== /otp"; curl -s -w "\nHTTP %{http_code}\n" -X POST "$U/otp" "${H[@]}" -d '{"phone":"+994519212393"}'
+          echo "== /verify"; curl -s -w "\nHTTP %{http_code}\n" -X POST "$U/verify" "${H[@]}" -d '{"phone":"+994519212393","token":"123456","type":"sms"}' | sed -E 's/"(access_token|refresh_token)":"[^"]+"/"\1":"***"/g' | head -c 600
