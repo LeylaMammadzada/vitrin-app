@@ -7,6 +7,7 @@ import { Button } from './Button';
 import { Text } from './Text';
 import { confirmHandover, handoverPayload } from '@/services/delivery';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 /** Satıcı: görüşdə alıcıya göstərilən QR + 6 rəqəmli kod (FR-5.2) */
 export function HandoverCode({ orderId, code }: { orderId: string; code: string }) {
@@ -46,7 +47,7 @@ export function HandoverConfirm({ orderId, onDone }: { orderId: string; onDone: 
         onPress={() => router.push({ pathname: '/order/scan', params: { id: orderId } })} testID="scan-qr" />
       <Text variant="caption" color={colors.text.tertiary}>və ya kodu yazın</Text>
       <TextInput value={code} onChangeText={(t) => setCode(t.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" maxLength={6}
-        placeholder="000000" placeholderTextColor={colors.text.tertiary} style={styles.input} testID="handover-input" />
+        placeholder={t('000000')} placeholderTextColor={colors.text.tertiary} style={styles.input} testID="handover-input" />
       {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
       <Button label="Təsdiqlə" variant="secondary" disabled={code.length !== 6} loading={busy} onPress={submit} testID="handover-submit" />
     </View>

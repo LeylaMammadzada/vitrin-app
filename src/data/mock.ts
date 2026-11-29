@@ -30,6 +30,7 @@ export type Product = {
   photoUrls?: string[];
   sellerId?: string;
   sellerName?: string;
+  sellerAvatar?: string;
   isBlogger?: boolean;
   status?: 'draft' | 'active' | 'reserved' | 'sold' | 'archived';
   brand?: string;
@@ -58,9 +59,10 @@ export type Seller = {
   tint: [string, string];
   reviewCount?: number;
   followerCount?: number;
+  avatarUrl?: string;
 };
 
-export type Blogger = { id: string; handle: string; followers: string; tint: [string, string]; avatarUrl?: string };
+export type Blogger = { id: string; handle: string; name?: string; followers: string; tint: [string, string]; avatarUrl?: string };
 
 export const sections: { slug: SectionSlug; title: string; subtitle: string; bg: string; icon: 'tag' | 'store' | 'hand' | 'star' }[] = [
   { slug: 'second-hand', title: '2-ci əl', subtitle: 'Yoxlanılmış ikinci əl', bg: '#E3F1EC', icon: 'tag' },

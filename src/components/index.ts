@@ -24,3 +24,5 @@ export * from './Toggle';
 export * from './LoadState';
 export * from './Handover';
 export * from './ReviewForm';
+export * from './Brand';
+export * from './FoilRing';

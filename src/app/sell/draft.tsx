@@ -8,6 +8,7 @@ import { getListing, publishDraftListing } from '@/services/listings';
 import { track } from '@/services/analytics';
 import { isValidImei } from '@/services/imei';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 const isPhone = (title: string, kind?: string) => kind === 'tech' && /telefon|phone|iphone|galaxy|redmi|pixel/i.test(title);
 
@@ -62,7 +63,7 @@ function DraftForm({ p }: { p: Product }) {
           <Field label="IMEI (*#06#)" value={imei} onChangeText={(t) => setImei(t.replace(/\D/g, '').slice(0, 15))} keyboardType="number-pad"
             error={imei.length === 15 && !isValidImei(imei) ? 'IMEI səhvdir' : undefined} hint="IMEI alıcıya göstərilmir" />
           <Field label="Batareya sağlamlığı, %" value={battery} onChangeText={(t) => setBattery(t.replace(/\D/g, '').slice(0, 3))} keyboardType="number-pad"
-            placeholder="Məs: 89" hint="Parametrlər → Batareya" />
+            placeholder={t('Məs: 89')} hint="Parametrlər → Batareya" />
         </> : null}
       </View>
     </Screen>

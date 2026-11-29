@@ -6,6 +6,7 @@ import { Text } from './Text';
 import { submitReview, type Review } from '@/services/reviews';
 import { track } from '@/services/analytics';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
@@ -53,7 +54,7 @@ export function ReviewForm({ orderId, existing, onSaved }: { orderId: string; ex
           </Pressable>
         ))}
       </View>
-      <TextInput value={body} onChangeText={setBody} placeholder="Məhsul və satıcı haqqında (istəyə görə)" multiline maxLength={1000}
+      <TextInput value={body} onChangeText={setBody} placeholder={t('Məhsul və satıcı haqqında (istəyə görə)')} multiline maxLength={1000}
         placeholderTextColor={colors.text.tertiary} style={styles.input} />
       {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
       <Button label="Rəyi göndər" variant="primary" disabled={!stars} loading={busy} onPress={save} testID="review-submit" />

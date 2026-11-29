@@ -6,6 +6,7 @@ import { sections } from '@/data/mock';
 import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
 import { fetchBloggers, fetchFeed } from '@/services/listings';
 import { colors, controlHeight, radius, screenPadding, shadow, type } from '@/theme';
+import { t } from '@/i18n';
 
 const sectionIcons = { tag: Tag, store: Store, hand: Hand, star: Star };
 
@@ -31,7 +32,7 @@ export default function Home() {
 
       <Pressable style={styles.search} onPress={() => router.push('/(tabs)/search')}>
         <Search size={20} color={colors.text.secondary} strokeWidth={1.8} />
-        <TextInput editable={false} pointerEvents="none" placeholder="Nə axtarırsınız?" placeholderTextColor={colors.text.tertiary} style={[type.body, { flex: 1 }]} />
+        <TextInput editable={false} pointerEvents="none" placeholder={t('Nə axtarırsınız?')} placeholderTextColor={colors.text.tertiary} style={[type.body, { flex: 1 }]} />
         <View style={styles.camera}><Camera size={18} color={colors.text.primary} strokeWidth={1.8} /></View>
       </Pressable>
 

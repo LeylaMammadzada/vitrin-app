@@ -21,7 +21,7 @@ export const conditionFromLabel = (label: string): DbCondition =>
 export const DEPARTMENTS = ['Qadın', 'Kişi', 'Uşaq', 'Ev', 'Texnika'] as const;
 export type Department = (typeof DEPARTMENTS)[number];
 
-type SellerJoin = { id: string; full_name: string | null; handle: string | null; kyc_status: string; is_blogger: boolean; district: string | null } | null;
+type SellerJoin = { id: string; full_name: string | null; handle: string | null; kyc_status: string; is_blogger: boolean; district: string | null; avatar_url?: string | null } | null;
 export type ListingRow = {
   id: string; seller_id: string; title: string; description: string | null; category: 'clothing' | 'tech' | 'other';
   subcategory: string | null; brand: string | null; condition: DbCondition; size: string | null; price: number;
@@ -31,7 +31,7 @@ export type ListingRow = {
   battery_health?: number | null; import_source?: 'instagram' | null;
 };
 
-const SELECT = '*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district)';
+const SELECT = '*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district, avatar_url)';
 
 export function photoUrl(path: string) {
   if (/^https?:|^data:/.test(path)) return path;
@@ -49,6 +49,7 @@ export function toProduct(r: ListingRow): Product {
     sellerId: r.seller_id,
     sellerVerified: s?.kyc_status === 'verified',
     isBlogger: !!s?.is_blogger,
+    sellerAvatar: s?.avatar_url ?? undefined,
     section: r.section,
     category: r.department,
     tint: tintFor(r.id),
@@ -192,6 +193,7 @@ const toSeller = (p: ProfileRow): Seller => ({
   tint: tintFor(p.id),
   reviewCount: p.review_count ?? undefined,
   followerCount: p.follower_count ?? undefined,
+  avatarUrl: p.avatar_url ?? undefined,
 });
 
 export async function getSeller(handleOrId: string): Promise<Seller | null> {
@@ -218,10 +220,10 @@ export async function fetchMyListings(): Promise<Product[]> {
 
 export async function fetchBloggers(): Promise<Blogger[]> {
   if (!LIVE) return mock.bloggers;
-  const rows = await must(db().from('profiles').select('id, handle, followers, avatar_url').eq('is_blogger', true)
+  const rows = await must(db().from('profiles').select('id, handle, full_name, followers, avatar_url').eq('is_blogger', true)
     .is('blocked_at', null).order('followers', { ascending: false, nullsFirst: false }).limit(12));
-  return (rows as { id: string; handle: string | null; followers: number | null; avatar_url: string | null }[]).map((b) => ({
-    id: b.id, handle: b.handle ?? b.id, followers: fmtFollowers(b.followers) ?? '', tint: tintFor(b.id), avatarUrl: b.avatar_url ?? undefined,
+  return (rows as { id: string; handle: string | null; full_name: string | null; followers: number | null; avatar_url: string | null }[]).map((b) => ({
+    id: b.id, handle: b.handle ?? b.id, name: b.full_name ?? undefined, followers: fmtFollowers(b.followers) ?? '', tint: tintFor(b.id), avatarUrl: b.avatar_url ?? undefined,
   }));
 }
 

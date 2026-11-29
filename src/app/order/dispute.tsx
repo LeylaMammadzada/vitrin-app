@@ -6,6 +6,7 @@ import { Button, Field, NavBar, RadioCard, Screen, Text } from '@/components';
 import { DISPUTE_REASONS, DisputeReason, openDispute } from '@/services/orders';
 import { pickFromGallery, StdPhoto } from '@/services/photos';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 
 /** 25 · Problem bildir (mübahisə). Pul mübahisə bitənə qədər donur. */
@@ -72,7 +73,7 @@ export default function Dispute() {
           <View style={{ flexDirection: 'row', gap: 10 }}>
             {photos.map((p, i) => <Image key={i} source={{ uri: p.uri }} style={styles.photo} />)}
             {photos.length < 4 ? (
-              <Pressable style={[styles.photo, styles.add]} onPress={addPhoto} accessibilityLabel="Şəkil əlavə et" testID="add-photo">
+              <Pressable style={[styles.photo, styles.add]} onPress={addPhoto} accessibilityLabel={t('Şəkil əlavə et')} testID="add-photo">
                 <ImagePlus size={22} color={colors.text.secondary} strokeWidth={1.8} />
               </Pressable>
             ) : null}
@@ -81,7 +82,7 @@ export default function Dispute() {
       ) : null}
 
       <View style={{ marginTop: 22 }}>
-        <Field label="Ətraflı yazın" value={text} onChangeText={setText} multiline placeholder="Ekranın küncündə cızıq var, elanda göstərilməmişdi."
+        <Field label="Ətraflı yazın" value={text} onChangeText={setText} multiline placeholder={t('Ekranın küncündə cızıq var, elanda göstərilməmişdi.')}
           hint="Ən azı 10 simvol" testID="dispute-text" />
       </View>
 

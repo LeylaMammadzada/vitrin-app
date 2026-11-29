@@ -7,6 +7,7 @@ import { formatPrice } from '@/data/mock';
 import { useAsync } from '@/hooks/useAsync';
 import { ChatMessage, fetchMessages, getConversation, looksSensitive, sendMessage, subscribeMessages } from '@/services/chat';
 import { colors, radius, type } from '@/theme';
+import { t } from '@/i18n';
 type Msg = ChatMessage;
 
 /** 27 · Çat: yuxarıda məhsul kartı, qiymət təklifi balonu, nömrə/kart paylaşanda xəbərdarlıq */
@@ -123,13 +124,13 @@ export default function ChatScreen() {
           </View>
         ) : null}
         <View style={styles.inputRow}>
-          <Pressable onPress={() => setOfferMode((v) => !v)} style={[styles.offerBtn, offerMode && styles.offerBtnOn]} accessibilityLabel="Qiymət təklif et" testID="offer-mode">
+          <Pressable onPress={() => setOfferMode((v) => !v)} style={[styles.offerBtn, offerMode && styles.offerBtnOn]} accessibilityLabel={t('Qiymət təklif et')} testID="offer-mode">
             <Tag size={18} color={offerMode ? colors.text.inverse : colors.text.primary} strokeWidth={1.8} />
           </Pressable>
           <TextInput value={text} onChangeText={setText} placeholder={offerMode ? 'Təklif, ₼' : 'Mesaj yazın'}
             keyboardType={offerMode ? 'number-pad' : 'default'} placeholderTextColor={colors.text.tertiary}
             style={[type.body, styles.input]} onSubmitEditing={send} testID="chat-input" />
-          <Pressable onPress={send} disabled={!text.trim()} style={[styles.send, !text.trim() && { opacity: 0.4 }]} accessibilityLabel="Göndər" testID="chat-send">
+          <Pressable onPress={send} disabled={!text.trim()} style={[styles.send, !text.trim() && { opacity: 0.4 }]} accessibilityLabel={t('Göndər')} testID="chat-send">
             <ArrowUp size={20} color={colors.text.inverse} strokeWidth={2.2} />
           </Pressable>
         </View>

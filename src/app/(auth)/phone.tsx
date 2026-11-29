@@ -6,6 +6,7 @@ import { Button, InfoBox, NavBar, Screen, Text } from '@/components';
 import { AuthError, digitsOnly, formatAzPhone, isValidAzPhone, sendOtp } from '@/services/auth';
 import { useSession } from '@/store/session';
 import { colors, controlHeight, radius, type } from '@/theme';
+import { t } from '@/i18n';
 
 const PHONE_ERRORS: Record<AuthError, string> = {
   invalid_phone: 'Nömrə düzgün deyil. Məsələn: 50 123 45 67',
@@ -52,7 +53,7 @@ export default function PhoneScreen() {
           testID="phone-input"
           value={formatAzPhone(digits)}
           onChangeText={(t) => { setDigits(digitsOnly(t).slice(0, 9)); setError(null); }}
-          placeholder="50 123 45 67"
+          placeholder={t('50 123 45 67')}
           placeholderTextColor={colors.text.tertiary}
           keyboardType="phone-pad"
           textContentType="telephoneNumber"

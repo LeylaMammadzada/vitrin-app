@@ -12,6 +12,7 @@ import { bookCourier, COURIER_STATUS, getHandoverCode, simulateCourierDelivered 
 import { canReview, reviewForOrder } from '@/services/reviews';
 import { track } from '@/services/analytics';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 const ORDER = ['paid_escrow', 'shipped', 'delivered', 'completed'] as const;
 
@@ -121,7 +122,7 @@ export default function OrderStatus() {
       {canShip ? (
         <View style={[styles.card, { gap: 10 }]}>
           <Text variant="title">Kuryer məhsulu sizdən götürəcək</Text>
-          <Field label="Götürmə ünvanı" value={pickup} onChangeText={setPickup} placeholder="Məs: Nərimanov, Ə. Rəcəbli 12, mən. 5" testID="pickup" />
+          <Field label="Götürmə ünvanı" value={pickup} onChangeText={setPickup} placeholder={t('Məs: Nərimanov, Ə. Rəcəbli 12, mən. 5')} testID="pickup" />
           <Text variant="caption" color={colors.text.secondary}>Kuryer çağıranda sifariş “Yoldadır” olur, alıcıya bildiriş gedir.</Text>
         </View>
       ) : null}

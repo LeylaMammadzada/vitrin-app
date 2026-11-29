@@ -8,6 +8,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { fetchMyListings } from '@/services/listings';
 import { createLook } from '@/services/looks';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 /** Blogger: look yaratmaq — 2–6 aktiv elan bir obrazda (FR-3.4) */
 export default function NewLook() {
@@ -31,7 +32,7 @@ export default function NewLook() {
         {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
         <Button label={`Look-u paylaş (${sel.length} məhsul)`} onPress={save} loading={busy} disabled={sel.length < 2 || title.trim().length < 2} testID="look-save" />
       </>}>
-      <Field label="Look-un adı" value={title} onChangeText={setTitle} placeholder="Məs: Yay ofis obrazı" testID="look-title" />
+      <Field label="Look-un adı" value={title} onChangeText={setTitle} placeholder={t('Məs: Yay ofis obrazı')} testID="look-title" />
       <Text variant="title" style={{ marginTop: 20, marginBottom: 10 }}>Məhsullar (2–6)</Text>
       <LoadState loading={q.loading && !q.data} error={q.error} empty={!q.loading && list.length < 2} emptyTitle="Ən az 2 aktiv elan lazımdır" />
       <View style={{ gap: 8, marginBottom: 24 }}>

@@ -6,7 +6,7 @@ import type { Product } from '@/data/mock';
 
 export type Look = { id: string; title: string; sellerId: string; cover?: string; tint: [string, string]; items: Product[] };
 
-const SELECT = 'id, title, seller_id, cover, items:look_items(sort, listing:listings(*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district)))';
+const SELECT = 'id, title, seller_id, cover, items:look_items(sort, listing:listings(*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district, avatar_url)))';
 
 type Row = { id: string; title: string; seller_id: string; cover: string | null; items: { sort: number; listing: ListingRow | null }[] };
 

@@ -8,6 +8,7 @@ import { standardizePhoto } from '@/services/photos';
 import type { ListingKind } from '@/services/listingAi';
 import { listingDraft, useListingDraft } from '@/store/listingDraft';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 type Kind = ListingKind;
 const kinds: { id: Kind; label: string }[] = [{ id: 'clothing', label: 'Geyim' }, { id: 'tech', label: 'Telefon' }, { id: 'other', label: 'Digər' }];
@@ -82,7 +83,7 @@ export default function CameraScreen() {
       </View>
 
       <View style={styles.shutterRow}>
-        <Pressable onPress={shoot} accessibilityLabel="Şəkil çək" testID="shutter" style={({ pressed }) => [styles.shutter, pressed && { transform: [{ scale: 0.94 }] }]}>
+        <Pressable onPress={shoot} accessibilityLabel={t('Şəkil çək')} testID="shutter" style={({ pressed }) => [styles.shutter, pressed && { transform: [{ scale: 0.94 }] }]}>
           <View style={[styles.shutterInner, busy && { opacity: 0.6 }]} />
           {busy ? <ActivityIndicator color={colors.brand.ink} style={StyleSheet.absoluteFill} /> : null}
         </Pressable>

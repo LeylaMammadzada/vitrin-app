@@ -8,6 +8,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { getListing } from '@/services/listings';
 import { createOrder, payOrder } from '@/services/orders';
 import { colors, radius } from '@/theme';
+import { t } from '@/i18n';
 
 type Delivery = 'courier' | 'meetup';
 type Pay = 'card' | 'installment';
@@ -73,7 +74,7 @@ export default function Checkout() {
       </View>
       {delivery === 'courier' ? (
         <View style={{ marginTop: 10 }}>
-          <Field label="Çatdırılma ünvanı (Bakı)" value={address} onChangeText={setAddress} placeholder="Nizami küç. 45, mənzil 12" testID="address" />
+          <Field label="Çatdırılma ünvanı (Bakı)" value={address} onChangeText={setAddress} placeholder={t('Nizami küç. 45, mənzil 12')} testID="address" />
         </View>
       ) : null}
 

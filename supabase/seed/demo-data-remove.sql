@@ -6,7 +6,7 @@ create or replace function pg_temp.sid(k text) returns uuid language sql immutab
           substr(md5('vitrin-seed:' || k), 21, 12))::uuid
 $$;
 -- Demo istifadəçilər (kaskadla: profil, elan, çat, izləmə...)
-create temp table demo_ids as select pg_temp.sid(k) id from unnest(array['aysel','nigar','gunay','lale','elvin','resad','kamila','murad']) k;
+create temp table demo_ids as select pg_temp.sid(k) id from unnest(array['aysel','nigar','gunay','lale','elvin','resad','kamila','murad','shop_nergiz','shop_denim','shop_bags','shop_tech']) k;
 delete from public.reviews  where buyer_id in (select id from demo_ids) or seller_id in (select id from demo_ids);
 delete from public.disputes where order_id in (select id from public.orders where buyer_id in (select id from demo_ids) or seller_id in (select id from demo_ids));
 delete from public.payments where buyer_id in (select id from demo_ids) or seller_id in (select id from demo_ids);

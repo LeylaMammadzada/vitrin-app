@@ -6,6 +6,7 @@ import { formatPrice } from '@/data/mock';
 import { toggleFavorite, useFavoriteIds } from '@/services/favorites';
 import { ProductImage } from './ProductImage';
 import { Text } from './Text';
+import { t } from '@/i18n';
 
 export function ProductCard({ product, onPress }: { product: Product; onPress?: () => void }) {
   const liked = useFavoriteIds().has(product.id);
@@ -13,7 +14,7 @@ export function ProductCard({ product, onPress }: { product: Product; onPress?: 
     <Pressable style={styles.card} onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
       <View>
         <ProductImage tint={product.tint} uri={product.photoUrls?.[0]} style={styles.image} />
-        <Pressable style={styles.heart} hitSlop={8} accessibilityLabel="Seçilmişlərə əlavə et" onPress={() => { toggleFavorite(product.id).catch((e) => console.warn('favorite', e)); }}>
+        <Pressable style={styles.heart} hitSlop={8} accessibilityLabel={t('Seçilmişlərə əlavə et')} onPress={() => { toggleFavorite(product.id).catch((e) => console.warn('favorite', e)); }}>
           <Heart size={18} strokeWidth={1.8} color={liked ? colors.status.danger : colors.text.primary} fill={liked ? colors.status.danger : 'transparent'} />
         </Pressable>
         {product.isNew ? (

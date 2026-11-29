@@ -91,6 +91,16 @@ select count(*) from public.disputes;
 select code from public.order_handover where order_id = public.__sid('order:b2');
 \echo [leyla] SATICI: gələn sifarişi göndər
 select status from public.seller_mark_shipped(public.__sid('order:s1'));
+\echo [leyla] MAĞAZA: variantla sifariş (stok azalır, elan aktiv qalır), ləğv (stok qayıdır)
+select stock from public.listings where id = public.__sid('listing:sn1');
+select (public.create_order_v2(public.__sid('listing:sn1'), 'courier', 'card', 'Nərimanov r.', '{"size":"M","color":"Şampan"}'::jsonb)).id as shop_ord \gset
+select (public.create_order_v2(public.__sid('listing:sn1'), 'courier', 'card', 'Nərimanov r.', '{"size":"S","color":"Şampan"}'::jsonb)).id as shop_ord2 \gset
+select status, stock, variants->1->>'stock' as m_stock from public.listings where id = public.__sid('listing:sn1');
+select variant->>'size' from public.orders where id = :'shop_ord';
+select status from public.cancel_order(:'shop_ord');
+select status, stock, variants->1->>'stock' as m_stock_back from public.listings where id = public.__sid('listing:sn1');
+\echo [leyla] mağaza vitrini oxu
+select shop_name, banner_url is not null as banner from public.profiles where is_shop limit 2;
 \echo [leyla] şikayət
 insert into public.reports (target_type, target_id, reporter_id, reason, details) values ('listing', public.__sid('listing:r2'), :leyla, 'fake', 'Şübhəli');
 \echo [leyla] push token upsert
@@ -115,6 +125,9 @@ reset role;
 -- ===================== Hesab silmə (yeni istifadəçi) =====================
 insert into auth.users (id, phone) values ('00000000-0000-4000-a000-00000000dead', '994500009999');
 set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-4000-a000-00000000dead', false);
+\echo [new] mağaza ol
+select public.become_shop('Test Butik', '1234567890');
+select is_shop, shop_name from public.profiles where id = '00000000-0000-4000-a000-00000000dead';
 \echo [new] hesab sil
 select public.delete_my_account();
 reset role;
