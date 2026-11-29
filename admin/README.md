@@ -17,6 +17,18 @@ npm run build:demo   # tək HTML fayl: dist-demo/index.html
 
 Demo giriş: `admin@vitrin.az` və ya `moderator@vitrin.az`, parol `vitrin2026`, 2FA kodu `123456`.
 
+## Onlayn (öz linki)
+
+**GitHub Pages (əsas yol, pulsuz):** `main`-ə hər push `.github/workflows/pages.yml`-i işə salır.
+- Panel: https://leylamammadzada.github.io/vitrin-app/admin/
+- Hüquqi səhifələr: https://leylamammadzada.github.io/vitrin-app/privacy.html
+- Bir dəfəlik: repo **Settings → Pages → Source: GitHub Actions**.
+
+**Vercel (alternativ):** Add New → Project → bu repo → Root Directory `admin` → Deploy. Ayarlar `admin/vercel.json`-dadır,
+Supabase açarları `admin/.env.production`-dan gəlir (env dəyişəni lazım deyil).
+
+Panel ictimai linkdədir, amma qorunur: giriş yalnız `admin_users`-də olan hesablara, 2FA (aal2) ilə; axtarış sistemləri indeksləmir (noindex).
+
 ## Təhlükəsizlik
 
 - Giriş: e-poçt + parol → TOTP 2FA → `admin_users` cədvəlində rol. SMS OTP ilə daxil olan tətbiq istifadəçiləri panelə girə bilmir.
