@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Pressable } from 'react-native';
+import { StyleSheet, View , Pressable } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Chip, LoadState, NavBar, ProductImage, Screen, Text } from '@/components';
 import { formatPrice } from '@/data/mock';
@@ -9,6 +8,7 @@ import { LIVE } from '@/services/db';
 import { fetchMyListings, setListingStatus } from '@/services/listings';
 import { fetchMyOrders, markShipped, STATUS_LABEL } from '@/services/orders';
 import { useSession } from '@/store/session';
+import { colors, radius } from '@/theme';
 
 /** 29 · Satıcı paneli */
 export default function SellerDashboard() {
@@ -94,7 +94,6 @@ function LiveSellerDashboard() {
     </Screen>
   );
 }
-import { colors, radius } from '@/theme';
 
 type Range = '7' | '30' | 'all';
 const stats: Record<Range, { views: string; viewsD: string; sales: string; salesD: string }> = {

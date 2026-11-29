@@ -98,6 +98,8 @@ function LiveProfile() {
         <ListRow icon={ic(Bell)} title="Bildirişlər" subtitle="Mesajlar, sifarişlər, doğrulama" onPress={() => router.push('/notifications')} testID="open-notifications" />
         <ListRow icon={ic(UserPen)} title="Profili düzəlt" subtitle="Ad, istifadəçi adı, rayon" onPress={() => router.push('/profile-edit')} testID="edit-profile" />
         {profile?.instagram ? <ListRow icon={ic(AtSign)} title="Instagram" subtitle={`@${profile.instagram}`} /> : null}
+        <ListRow icon={ic(ShieldCheck)} title="Məxfilik siyasəti" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })} />
+        <ListRow icon={ic(FileText)} title="İstifadə şərtləri" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} />
         <ListRow icon={ic(LogOut)} title="Çıxış" onPress={() => { signOut(); router.replace('/welcome'); }} last testID="sign-out" />
       </View>
       <View style={[styles.list, { marginBottom: 24 }]}>

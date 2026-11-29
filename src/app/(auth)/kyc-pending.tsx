@@ -18,16 +18,20 @@ export default function KycPending() {
   const { setKycStatus } = useSession();
   const [state, setState] = useState<KycState | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const again = useRef<() => void>(() => {});
 
   const check = useCallback(async () => {
     const s = await fetchKycState();
     if (s) setState(s);
     if (s?.status === 'verified') { setKycStatus('verified'); router.replace('/verified'); return; }
     if (s?.status === 'rejected') { setKycStatus('rejected'); return; }
-    timer.current = setTimeout(check, POLL_MS);
+    timer.current = setTimeout(() => again.current(), POLL_MS);
   }, [setKycStatus]);
 
   useEffect(() => {
+    again.current = check;
+    // Starts polling an external service; setState happens after the await.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     check();
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [check]);

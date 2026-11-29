@@ -8,7 +8,8 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList) {
   const [error, setError] = useState<string | null>(null);
   const seq = useRef(0);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Caller passes the deps list explicitly (like useEffect), so the compiler cannot check it statically.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
   const run = useCallback(fn, deps);
 
   const reload = useCallback(async () => {
@@ -25,6 +26,8 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList) {
     }
   }, [run]);
 
+  // Loading external data on mount / deps change is the intended use of this effect.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { reload(); }, [reload]);
   return { data, loading, error, reload, setData };
 }

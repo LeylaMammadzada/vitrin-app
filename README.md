@@ -48,17 +48,6 @@ npm run typecheck   # tsc --noEmit
 npx expo export --platform ios   # iOS bundle yığılırmı
 ```
 
-## Google ilə giriş (Supabase Auth)
-
-Kod: `src/services/google.ts` (OAuth + PKCE, `expo-web-browser`). Gizli açar app-da yoxdur; Google Client ID/Secret Supabase-də saxlanır.
-
-1. **Google Cloud Console** → APIs & Services → OAuth consent screen: "External", app adı Vitrin, dəstək e-poçtu. Scopes: `email`, `profile`, `openid`.
-2. Credentials → Create credentials → OAuth client ID → **Web application**.
-   Authorized redirect URIs: `https://wdhhswvcqrmqvpqcxjnv.supabase.co/auth/v1/callback`. Client ID və Client Secret-i kopyalayın.
-3. **Supabase** → Authentication → Sign In / Providers → Google → Enable, Client ID + Client Secret → Save.
-4. Supabase → Authentication → URL Configuration → Redirect URLs: `vitrin://**` və `exp://**` (Expo Go üçün).
-5. SQL Editor-da `supabase/migrations/20261129060000_google_profile.sql` (profilə Google adı və şəkli).
-
 ## Android
 
 - Test APK: hər push-dan sonra GitHub **Releases → apk-N** (və ya Actions → Android APK → Artifacts). Expo hesabı lazım deyil.
@@ -80,3 +69,14 @@ Maestro emulatorda: Actions → **E2E Android (Maestro)** → Run workflow.
 
 Mətn: `src/legal/content.ts` (qaralama, hüquqşünas yoxlamalıdır). Tətbiqdə: Xoş gəldiniz və Profil ekranlarından.
 Statik sayt: `npm run legal:build` → `legal-site/` (privacy, terms, delete-account).
+
+## Google ilə giriş (Supabase Auth)
+
+Kod: `src/services/google.ts` (OAuth + PKCE, `expo-web-browser`). Gizli açar app-da yoxdur; Google Client ID/Secret Supabase-də saxlanır.
+
+1. **Google Cloud Console** → APIs & Services → OAuth consent screen: "External", app adı Vitrin, dəstək e-poçtu. Scopes: `email`, `profile`, `openid`.
+2. Credentials → Create credentials → OAuth client ID → **Web application**.
+   Authorized redirect URIs: `https://wdhhswvcqrmqvpqcxjnv.supabase.co/auth/v1/callback`. Client ID və Client Secret-i kopyalayın.
+3. **Supabase** → Authentication → Sign In / Providers → Google → Enable, Client ID + Client Secret → Save.
+4. Supabase → Authentication → URL Configuration → Redirect URLs: `vitrin://**` və `exp://**` (Expo Go üçün).
+5. SQL Editor-da `supabase/migrations/20261129060000_google_profile.sql` (profilə Google adı və şəkli).

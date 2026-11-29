@@ -26,6 +26,8 @@ export function useNotifications() {
   }, []);
 
   useEffect(() => {
+    // Initial fetch of external data; setState happens after the await.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
     if (!supabase) return;
     const ch = supabase.channel('notifications-inbox')
