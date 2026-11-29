@@ -110,6 +110,6 @@ const styles = StyleSheet.create({
   filterOn: { backgroundColor: colors.brand.ink, borderColor: colors.brand.ink },
   count: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.brand.emerald, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  price: { flex: 1, minWidth: 0, height: controlHeight, borderRadius: radius.control, borderWidth: 1, borderColor: colors.border.default, backgroundColor: colors.bg.surface, paddingHorizontal: 16, color: colors.text.primary },
+  price: { flex: 1, minWidth: 0, height: controlHeight, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border.default, backgroundColor: colors.bg.surface, paddingHorizontal: 16, color: colors.text.primary },
   recent: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
 });

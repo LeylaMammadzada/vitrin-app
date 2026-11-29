@@ -128,6 +128,14 @@ set role authenticated; select set_config('request.jwt.claim.sub', '00000000-000
 \echo [new] mağaza ol
 select public.become_shop('Test Butik', '1234567890');
 select is_shop, shop_name from public.profiles where id = '00000000-0000-4000-a000-00000000dead';
+select voen = '1234567890' as oz_voen_gorunur from public.shop_legal;
+select count(*) as profile_star_ok from (select * from public.profiles) x;
+reset role; set role anon;
+\echo [anon] VÖEN cədvəli bağlı olmalıdır
+do $$ begin perform count(*) from public.shop_legal; raise exception 'VOEN_LEAK: anon shop_legal oxuya bildi';
+exception when insufficient_privilege then raise notice 'ok: anon shop_legal bağlıdır'; end $$;
+reset role;
+set role authenticated; select set_config('request.jwt.claim.sub', '00000000-0000-4000-a000-00000000dead', false);
 \echo [new] hesab sil
 select public.delete_my_account();
 reset role;

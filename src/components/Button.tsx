@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { colors, controlHeight, radius } from '@/theme';
 import { Text } from './Text';
 
-type Variant = 'primary' | 'emerald' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'emerald' | 'secondary' | 'ghost' | 'gold';
 
 type Props = {
   label: string;
@@ -13,6 +13,7 @@ type Props = {
   loading?: boolean;
   icon?: ReactNode;
   testID?: string;
+  size?: 'md' | 'sm';
 };
 
 const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
@@ -20,9 +21,10 @@ const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
   emerald: { bg: colors.brand.emerald, fg: colors.text.inverse },
   secondary: { bg: colors.bg.surface, fg: colors.text.primary, border: colors.border.strong },
   ghost: { bg: 'transparent', fg: colors.text.primary },
+  gold: { bg: '#C9A169', fg: colors.brand.ink },
 };
 
-export function Button({ label, onPress, variant = 'primary', disabled, loading, icon, testID }: Props) {
+export function Button({ label, onPress, variant = 'primary', disabled, loading, icon, testID, size = 'md' }: Props) {
   const p = palette[variant];
   const inactive = disabled || loading;
   return (
@@ -34,6 +36,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
       disabled={inactive}
       style={({ pressed }) => [
         styles.base,
+        size === 'sm' && styles.sm,
         { backgroundColor: p.bg, borderColor: p.border ?? 'transparent', borderWidth: p.border ? 1 : 0 },
         inactive && styles.disabled,
         pressed && styles.pressed,
@@ -44,7 +47,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
       ) : (
         <View style={styles.row}>
           {icon}
-          <Text variant="title" color={p.fg} style={styles.label}>{label}</Text>
+          <Text variant="title" color={p.fg} style={[styles.label, size === 'sm' && styles.labelSm]}>{label}</Text>
         </View>
       )}
     </Pressable>
@@ -54,7 +57,9 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
 const styles = StyleSheet.create({
   base: { height: controlHeight, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontSize: 16 },
+  label: { fontSize: 15, letterSpacing: 0.2 },
+  sm: { height: 40, paddingHorizontal: 14 },
+  labelSm: { fontSize: 13.5 },
   disabled: { opacity: 0.4 },
   pressed: { opacity: 0.85 },
 });

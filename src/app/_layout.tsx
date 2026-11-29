@@ -7,7 +7,10 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { NotoSerifDisplay_500Medium } from '@expo-google-fonts/noto-serif-display/500Medium';
+import { NotoSerifDisplay_400Regular_Italic } from '@expo-google-fonts/noto-serif-display/400Regular_Italic';
+import { useEffect, useState } from 'react';
+import { initLocale, useLocale } from '@/i18n';
 import { SessionProvider, useSession } from '@/store/session';
 import { usePushNotifications } from '@/services/push';
 import { colors } from '@/theme';
@@ -16,8 +19,11 @@ import { track } from '@/services/analytics';
 track('app_open');
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Fraunces_600SemiBold });
-  if (!loaded) return null;
+  const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, NotoSerifDisplay_500Medium, NotoSerifDisplay_400Regular_Italic });
+  const [langReady, setLangReady] = useState(false);
+  useEffect(() => { initLocale().finally(() => setLangReady(true)); }, []);
+  useLocale();
+  if (!loaded || !langReady) return null;
 
   return (
     <SafeAreaProvider>
@@ -31,6 +37,7 @@ export default function RootLayout() {
           <Stack.Screen name="section/[slug]" />
           <Stack.Screen name="product/[id]" />
           <Stack.Screen name="notifications" />
+          <Stack.Screen name="language" options={{ animation: 'fade' }} />
           <Stack.Screen name="account-delete" options={{ presentation: 'modal' }} />
           <Stack.Screen name="order/scan" options={{ presentation: 'modal' }} />
         </Stack>

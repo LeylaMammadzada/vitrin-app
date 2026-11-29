@@ -18,6 +18,7 @@ export type Conversation = {
   role: 'buying' | 'selling';
   otherId: string;
   name: string;
+  otherAvatar?: string;
   listingTitle: string;
   listingPrice: number;
   listingPhoto?: string;
@@ -67,12 +68,23 @@ function mockConv(c: mockChats.Chat): Conversation {
 }
 const fromMockMsg = (m: mockChats.Msg): ChatMessage => ({ ...m, createdAt: m.time });
 
+/** my_conversations görünüşündə avatar yoxdur: profillərdən bir sorğu ilə əlavə edirik */
+async function withAvatars(list: Conversation[]): Promise<Conversation[]> {
+  const ids = Array.from(new Set(list.map((c) => c.otherId)));
+  if (!ids.length) return list;
+  try {
+    const { data } = await db().from('profiles').select('id, avatar_url, shop_name').in('id', ids);
+    const m = new Map((data ?? []).map((p: { id: string; avatar_url: string | null; shop_name: string | null }) => [p.id, p]));
+    return list.map((c) => ({ ...c, otherAvatar: m.get(c.otherId)?.avatar_url ?? undefined, name: m.get(c.otherId)?.shop_name ?? c.name }));
+  } catch { return list; }
+}
+
 // ---------- API ----------
 export async function fetchConversations(): Promise<Conversation[]> {
   if (!LIVE) return mockChats.chats.map(mockConv);
   if (!(await currentUserId())) return [];
   const rows = await must(db().from('my_conversations').select('*').order('last_message_at', { ascending: false, nullsFirst: false }));
-  return (rows as ConvRow[]).map(toConv);
+  return withAvatars((rows as ConvRow[]).map(toConv));
 }
 
 export async function getConversation(id: string): Promise<Conversation | null> {
@@ -81,7 +93,7 @@ export async function getConversation(id: string): Promise<Conversation | null> 
     return mockConv(c);
   }
   const row = await must(db().from('my_conversations').select('*').eq('id', id).maybeSingle());
-  return row ? toConv(row as ConvRow) : null;
+  return row ? (await withAvatars([toConv(row as ConvRow)]))[0] : null;
 }
 
 /** Elan səhifəsindən "Satıcıya yaz": söhbəti tapır və ya yaradır */

@@ -41,6 +41,11 @@ export type Product = {
   batteryHealth?: number;
   /** Instagram-dan idxal olunubsa */
   importSource?: 'instagram';
+  isShop?: boolean;
+  /** Mağaza məhsulu: ölçü/rəng variantları və stok */
+  variants?: { size?: string; color?: string; stock: number }[];
+  stock?: number;
+  isStocked?: boolean;
 };
 
 export type Seller = {
@@ -60,15 +65,18 @@ export type Seller = {
   reviewCount?: number;
   followerCount?: number;
   avatarUrl?: string;
+  isShop?: boolean;
+  bannerUrl?: string;
+  shopCategories?: string[];
 };
 
 export type Blogger = { id: string; handle: string; name?: string; followers: string; tint: [string, string]; avatarUrl?: string };
 
 export const sections: { slug: SectionSlug; title: string; subtitle: string; bg: string; icon: 'tag' | 'store' | 'hand' | 'star' }[] = [
-  { slug: 'second-hand', title: '2-ci əl', subtitle: 'Yoxlanılmış ikinci əl', bg: '#E3F1EC', icon: 'tag' },
-  { slug: 'mall', title: 'Yeni · Mall', subtitle: 'Rəsmi mağazalar', bg: '#F5EDE0', icon: 'store' },
-  { slug: 'handmade', title: 'Handmade', subtitle: 'Bakı ustalarından', bg: '#F6E6E6', icon: 'hand' },
-  { slug: 'bloggers', title: 'Bloggerlər', subtitle: 'Blogger qarderobları', bg: '#E8EAF5', icon: 'star' },
+  { slug: 'second-hand', title: '2-ci əl', subtitle: 'Yoxlanılmış ikinci əl', bg: '#E6EEEA', icon: 'tag' },
+  { slug: 'mall', title: 'Mağazalar', subtitle: 'Yerli butiklər · yeni', bg: '#F3EBDD', icon: 'store' },
+  { slug: 'handmade', title: 'Handmade', subtitle: 'Bakı ustalarından', bg: '#F2E7E3', icon: 'hand' },
+  { slug: 'bloggers', title: 'Bloggerlər', subtitle: 'Blogger qarderobları', bg: '#ECE8E1', icon: 'star' },
 ];
 
 export const categories = ['Hamısı', 'Qadın', 'Kişi', 'Uşaq', 'Ev', 'Texnika'] as const;

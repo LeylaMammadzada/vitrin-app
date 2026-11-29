@@ -23,7 +23,7 @@ export default function Messages() {
 
   return (
     <Screen edges={['top']}>
-      <Text variant="h24" style={{ marginTop: 16 }}>Mesajlar</Text>
+      <Text variant="display" style={{ marginTop: 16 }}>Mesajlar</Text>
       <View style={styles.seg}>
         {(['buying', 'selling'] as Role[]).map((r) => (
           <Pressable key={r} onPress={() => setRole(r)} style={[styles.segItem, role === r && styles.segOn]} testID={`seg-${r}`}>
@@ -42,16 +42,16 @@ export default function Messages() {
             <Pressable key={c.id} style={styles.row} testID={`chat-${c.id}`}
               onPress={() => router.push({ pathname: '/chat/[id]', params: { id: c.id } })}>
               <View>
-                <Avatar name={c.name} size={48} />
+                <Avatar name={c.name} uri={c.otherAvatar} size={48} />
                 <ProductImage tint={c.tint} uri={c.listingPhoto} iconSize={0} style={styles.mini} />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <View style={styles.top}>
-                  <Text variant="bodyMedium" numberOfLines={1} style={{ flex: 1 }}>{c.name}</Text>
+                  <Text raw variant="bodyMedium" numberOfLines={1} style={{ flex: 1 }}>{c.name}</Text>
                   <Text variant="caption" color={c.unread ? colors.brand.emerald : colors.text.tertiary}>{c.time}</Text>
                 </View>
                 <View style={styles.top}>
-                  <Text variant="caption" color={c.unread ? colors.text.primary : colors.text.secondary} numberOfLines={1} style={{ flex: 1 }}>{c.last}</Text>
+                  <Text raw variant="caption" color={c.unread ? colors.text.primary : colors.text.secondary} numberOfLines={1} style={{ flex: 1 }}>{c.last}</Text>
                   {c.unread ? <View style={styles.badge}><Text variant="micro" color={colors.text.inverse}>{c.unread}</Text></View> : null}
                 </View>
               </View>

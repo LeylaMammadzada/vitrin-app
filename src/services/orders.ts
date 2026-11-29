@@ -50,6 +50,7 @@ export type Order = {
   createdAt: string;
   courierStatus?: string;
   courierRef?: string;
+  variant?: { size?: string; color?: string };
 };
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -67,7 +68,7 @@ type Row = {
   id: string; number: string; listing_id: string; buyer_id: string; seller_id: string; amount: number; delivery_fee: number; commission: number | null;
   delivery: 'courier' | 'meetup'; address: string | null; pay_method: 'card' | 'installment'; status: OrderStatus;
   paid_at: string | null; shipped_at: string | null; delivered_at: string | null; completed_at: string | null; created_at: string;
-  courier_status?: string | null; courier_ref?: string | null;
+  courier_status?: string | null; courier_ref?: string | null; variant?: { size?: string; color?: string } | null;
   listing?: { title: string; photos: string[] } | null;
 };
 
@@ -83,7 +84,7 @@ function toOrder(r: Row, uid: string): Order {
     delivery: r.delivery, address: r.address ?? undefined, payMethod: r.pay_method, status: r.status,
     paidAt: r.paid_at ?? undefined, shippedAt: r.shipped_at ?? undefined, deliveredAt: r.delivered_at ?? undefined,
     completedAt: r.completed_at ?? undefined, createdAt: r.created_at,
-    courierStatus: r.courier_status ?? undefined, courierRef: r.courier_ref ?? undefined,
+    courierStatus: r.courier_status ?? undefined, courierRef: r.courier_ref ?? undefined, variant: r.variant ?? undefined,
   };
 }
 
@@ -100,7 +101,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const nowIso = () => new Date().toISOString();
 
 // ---------- API ----------
-export async function createOrder(listingId: string, delivery: Order['delivery'], payMethod: Order['payMethod'], address?: string): Promise<Order> {
+export async function createOrder(listingId: string, delivery: Order['delivery'], payMethod: Order['payMethod'], address?: string, variant?: { size?: string; color?: string }): Promise<Order> {
   if (!LIVE) {
     await wait(400);
     const p = mock.products.find((x) => x.id === listingId) ?? mock.products[0];
@@ -115,7 +116,9 @@ export async function createOrder(listingId: string, delivery: Order['delivery']
     return o;
   }
   const uid = await requireUserId();
-  const row = await must(db().rpc('create_order', { p_listing: listingId, p_delivery: delivery, p_pay_method: payMethod, p_address: address ?? null }));
+  const row = await must(variant
+    ? db().rpc('create_order_v2', { p_listing: listingId, p_delivery: delivery, p_pay_method: payMethod, p_address: address ?? null, p_variant: variant })
+    : db().rpc('create_order', { p_listing: listingId, p_delivery: delivery, p_pay_method: payMethod, p_address: address ?? null }));
   return getOrder((row as Row).id).then((o) => o ?? toOrder(row as Row, uid));
 }
 

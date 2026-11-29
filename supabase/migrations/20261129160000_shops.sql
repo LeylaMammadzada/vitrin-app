@@ -2,7 +2,7 @@
 -- Vitrin — Yerli mağazalar ("yerli Trendyol"): mağaza hesabı, vitrin səhifəsi, ölçü/rəng variantları və stok.
 -- SIRA: 20261129150000_api_grants-dan SONRA. Təkrar işlətmək təhlükəsizdir.
 --
---  * profiles: is_shop, shop_name, banner_url, voen (istəyə görə), shop_categories
+--  * profiles: is_shop, shop_name, banner_url, shop_categories; VÖEN ayrıca shop_legal cədvəlində (yalnız sahibi)
 --  * listings: stock (say), variants ([{size, color, stock}]), is_stocked (mağaza məhsulu: bir neçə ədəd)
 --  * Mağaza (is_shop) "mall" (Yeni · Mall) bölməsinə yerləşdirə bilər; KYC tələbi qalır
 --  * Sifariş: variant seçimi (create_order_v2), stok avtomatik azalır / ləğvdə qayıdır
@@ -12,11 +12,20 @@
 alter table public.profiles add column if not exists is_shop boolean not null default false;
 alter table public.profiles add column if not exists shop_name text check (char_length(shop_name) <= 60);
 alter table public.profiles add column if not exists banner_url text;
-alter table public.profiles add column if not exists voen text check (voen ~ '^[0-9]{10}$');
 alter table public.profiles add column if not exists shop_categories text[] not null default '{}';
-grant update (is_shop, shop_name, banner_url, voen, shop_categories, avatar_url) on public.profiles to authenticated;
--- VÖEN ictimai deyil
-revoke select (voen) on public.profiles from anon;
+grant update (shop_name, banner_url, shop_categories, avatar_url) on public.profiles to authenticated;
+
+-- VÖEN ictimai deyil: ayrıca cədvəldə, yalnız sahibi görür (profiles hamıya açıqdır)
+create table if not exists public.shop_legal (
+  profile_id uuid primary key references public.profiles (id) on delete cascade,
+  voen       text check (voen ~ '^[0-9]{10}$'),
+  updated_at timestamptz not null default now()
+);
+alter table public.shop_legal enable row level security;
+drop policy if exists "Sahibi VÖEN-i görür" on public.shop_legal;
+create policy "Sahibi VÖEN-i görür" on public.shop_legal for select to authenticated using ((select auth.uid()) = profile_id);
+grant select on public.shop_legal to authenticated;
+grant all on public.shop_legal to service_role;
 
 -- ---------- Elan: stok və variantlar ----------
 alter table public.listings add column if not exists stock int not null default 1 check (stock >= 0 and stock <= 9999);
@@ -155,9 +164,12 @@ returns void language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
   if coalesce(trim(p_name), '') = '' then raise exception 'shop_name_required'; end if;
-  update public.profiles set is_shop = true, is_seller = true, shop_name = left(trim(p_name), 60),
-         voen = nullif(regexp_replace(coalesce(p_voen, ''), '\D', '', 'g'), '')
+  if p_voen is not null and regexp_replace(p_voen, '\D', '', 'g') !~ '^([0-9]{10})?$' then raise exception 'voen_invalid'; end if;
+  update public.profiles set is_shop = true, is_seller = true, shop_name = left(trim(p_name), 60)
    where id = auth.uid();
+  insert into public.shop_legal (profile_id, voen)
+  values (auth.uid(), nullif(regexp_replace(coalesce(p_voen, ''), '\D', '', 'g'), ''))
+  on conflict (profile_id) do update set voen = excluded.voen, updated_at = now();
 end;
 $$;
 revoke execute on function public.become_shop(text, text) from public, anon;

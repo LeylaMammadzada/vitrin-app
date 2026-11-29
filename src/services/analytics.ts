@@ -10,7 +10,7 @@ import { currentUserId, db, LIVE } from './db';
 export type EventName =
   | 'app_open' | 'otp_sent' | 'signed_in' | 'kyc_started' | 'kyc_verified' | 'listing_started' | 'listing_published'
   | 'listing_viewed' | 'checkout_started' | 'order_paid' | 'order_completed' | 'search' | 'follow' | 'review_submitted'
-  | 'instagram_connected' | 'instagram_imported';
+  | 'instagram_connected' | 'instagram_imported' | 'share_story' | 'share_link' | 'become_shop';
 
 const anonId = `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 const version = Constants.expoConfig?.version ?? null;

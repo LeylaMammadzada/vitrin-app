@@ -13,6 +13,7 @@ import { fetchSellerLooks } from '@/services/looks';
 import { track } from '@/services/analytics';
 import { storeShareUrl } from '@/services/share';
 import { colors, radius, screenPadding } from '@/theme';
+import { t } from '@/i18n';
 
 type Tab = 'wardrobe' | 'sold' | 'reviews';
 
@@ -39,13 +40,13 @@ export default function StoreScreen() {
     setFollowing(next); setFollowErr(null);
     try { await toggleFollow(sellerKey, next); if (next) track('follow'); } catch (e) { setFollowing(!next); setFollowErr(e instanceof Error ? e.message : 'Alınmadı'); }
   }
-  const share = () => s && Share.share({ message: `${s.name} Vitrin-də: ${storeShareUrl(s.handle)}`, url: storeShareUrl(s.handle) }).catch(() => undefined);
+  const share = () => s && Share.share({ message: t('{0} Vitrin-də: {1}', s.name, storeShareUrl(s.handle)), url: storeShareUrl(s.handle) }).catch(() => undefined);
 
   if (sq.loading || sq.error) return <Screen><LoadState loading={sq.loading} error={sq.error} onRetry={sq.reload} /></Screen>;
   if (!s) return <Screen><Text style={{ marginTop: 40 }}>Mağaza tapılmadı</Text></Screen>;
 
   const tabs: { id: Tab; label: string; count: number }[] = [
-    { id: 'wardrobe', label: 'Qarderob', count: list.length },
+    { id: 'wardrobe', label: s.isShop ? 'Məhsullar' : 'Qarderob', count: list.length },
     { id: 'sold', label: 'Satılıb', count: s.sales },
     { id: 'reviews', label: 'Rəylər', count: s.reviewCount ?? revQ.data?.length ?? 0 },
   ];
@@ -53,24 +54,28 @@ export default function StoreScreen() {
   return (
     <Screen edges={['bottom']} padded={false}>
       <View>
-        <ProductImage tint={s.tint} uri={list[0]?.photoUrls?.[0]} iconSize={0} style={styles.cover} />
+        <ProductImage tint={s.tint} uri={s.bannerUrl ?? list[0]?.photoUrls?.[0]} iconSize={0} style={[styles.cover, s.isShop && styles.coverShop]} />
+        <View style={styles.coverShade} />
         <View style={[styles.back, { top: insets.top + 8 }]}>
-          <IconButton label="Geri" onPress={() => router.back()}><ChevronLeft size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+          <IconButton label={t('Geri')} onPress={() => router.back()}><ChevronLeft size={22} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
         </View>
         <View style={[styles.shareBtn, { top: insets.top + 8 }]}>
-          <IconButton label="Vitrini paylaş" onPress={share}><Share2 size={20} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
+          <IconButton label={t('Vitrini paylaş')} onPress={share}><Share2 size={20} color={colors.text.primary} strokeWidth={1.8} /></IconButton>
         </View>
       </View>
 
       <View style={styles.body}>
-        <View style={styles.avatarWrap}><Avatar name={s.name} size={88} gold tint={s.tint[1]} /></View>
-        <Text variant="h24" style={{ marginTop: 10 }}>{s.name}</Text>
-        <View style={styles.badges}><Badge kind="verified" />{s.blogger ? <Badge kind="blogger" /> : null}</View>
+        <View style={styles.avatarWrap}><Avatar name={s.name} uri={s.avatarUrl} size={92} gold tint={s.tint[1]} /></View>
+        <Text raw variant="display" style={{ marginTop: 10 }}>{s.name}</Text>
+        <View style={styles.badges}>{s.verified ? <Badge kind="verified" /> : null}{s.isShop ? <Badge kind="shop" /> : null}{s.blogger ? <Badge kind="blogger" /> : null}</View>
+        {s.isShop && s.shopCategories?.length ? (
+          <View style={styles.cats}>{s.shopCategories.map((c) => <View key={c} style={styles.cat}><Text variant="micro" color={colors.brand.goldDeep}>{c}</Text></View>)}</View>
+        ) : null}
         <View style={styles.ig}>
           <AtSign size={14} color={colors.text.secondary} strokeWidth={1.8} />
-          <Text variant="caption" color={colors.text.secondary}>{s.instagram ?? '—'}{s.followers ? ` · ${s.followers} izləyici` : ''}{s.followerCount ? ` · Vitrin-də ${s.followerCount} izləyici` : ''}</Text>
+          <Text raw variant="caption" color={colors.text.secondary}>{[s.instagram ?? '—', s.followers ? t('{0} izləyici', s.followers) : null, s.followerCount ? t('Vitrin-də {0} izləyici', s.followerCount) : null].filter(Boolean).join(' · ')}</Text>
         </View>
-        {s.bio ? <Text variant="body" color={colors.text.secondary} style={{ marginTop: 10 }}>{s.bio}</Text> : null}
+        {s.bio ? <Text raw variant="body" color={colors.text.secondary} style={{ marginTop: 10 }}>{s.bio}</Text> : null}
 
         <View style={styles.stats}>
           {[
@@ -100,7 +105,7 @@ export default function StoreScreen() {
               {looksQ.data.slice(0, 3).map((l) => (
                 <Pressable key={l.id} style={styles.look} onPress={() => router.push({ pathname: '/look/[id]', params: { id: l.id } })} testID={`look-${l.id}`}>
                   <ProductImage tint={l.tint} uri={l.cover} iconSize={18} style={styles.lookImg} />
-                  <Text variant="captionMedium" numberOfLines={1}>{l.title}</Text>
+                  <Text raw variant="captionMedium" numberOfLines={1}>{l.title}</Text>
                   <Text variant="micro" color={colors.text.secondary}>{l.items.length} məhsul</Text>
                 </Pressable>
               ))}
@@ -109,10 +114,10 @@ export default function StoreScreen() {
         ) : null}
 
         <View style={styles.tabs}>
-          {tabs.map((t) => (
-            <Pressable key={t.id} onPress={() => setTab(t.id)} style={[styles.tab, tab === t.id && styles.tabOn]} testID={`tab-${t.id}`}>
-              <Text variant="bodyMedium" color={tab === t.id ? colors.text.primary : colors.text.tertiary}>{t.label}</Text>
-              <Text variant="caption" color={colors.text.tertiary}>{t.count}</Text>
+          {tabs.map((x) => (
+            <Pressable key={x.id} onPress={() => setTab(x.id)} style={[styles.tab, tab === x.id && styles.tabOn]} testID={`tab-${x.id}`}>
+              <Text variant="bodyMedium" color={tab === x.id ? colors.text.primary : colors.text.tertiary}>{x.label}</Text>
+              <Text variant="caption" color={colors.text.tertiary}>{x.count}</Text>
             </Pressable>
           ))}
         </View>
@@ -125,10 +130,10 @@ export default function StoreScreen() {
               {revQ.data.map((r) => (
                 <View key={r.id} style={styles.review}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text variant="bodyMedium">{r.buyerName}</Text>
+                    <Text raw variant="bodyMedium">{r.buyerName}</Text>
                     <Stars value={r.stars} />
                   </View>
-                  {r.body ? <Text variant="body" color={colors.text.secondary}>{r.body}</Text> : null}
+                  {r.body ? <Text raw variant="body" color={colors.text.secondary}>{r.body}</Text> : null}
                   <Text variant="micro" color={colors.text.tertiary}>{r.when}</Text>
                 </View>
               ))}
@@ -141,7 +146,11 @@ export default function StoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  cover: { height: 180, borderRadius: 0 },
+  cover: { height: 190, borderRadius: 0 },
+  coverShop: { height: 230 },
+  coverShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(18,17,21,0.12)' },
+  cats: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
+  cat: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.brand.goldSoft },
   back: { position: 'absolute', left: screenPadding - 4 },
   shareBtn: { position: 'absolute', right: screenPadding - 4 },
   look: { flex: 1, gap: 4, maxWidth: '33%' },

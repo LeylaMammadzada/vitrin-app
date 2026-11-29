@@ -15,7 +15,8 @@ type Pay = 'card' | 'installment';
 
 /** 22 · Checkout */
 export default function Checkout() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, size, color } = useLocalSearchParams<{ id: string; size?: string; color?: string }>();
+  const variant = size || color ? { size: size || undefined, color: color || undefined } : undefined;
   const q = useAsync(() => getListing(id), [id]);
   const [delivery, setDelivery] = useState<Delivery>('courier');
   const [pay, setPay] = useState<Pay>('card');
@@ -33,7 +34,7 @@ export default function Checkout() {
     setLoading(true); setErr(null);
     try {
       // 1) sifariş yaranır, elan rezerv olunur (qiymət serverdə elandan götürülür)
-      const order = await createOrder(p!.id, delivery, pay, delivery === 'courier' ? address.trim() : undefined);
+      const order = await createOrder(p!.id, delivery, pay, delivery === 'courier' ? address.trim() : undefined, variant);
       // 2) MOCK ödəniş: bank partnyoru seçiləndən sonra burada PSP checkout açılacaq
       const paid = await payOrder(order.id);
       router.replace({ pathname: '/order/success', params: { id: paid.id, total: String(paid.total) } });
@@ -60,7 +61,8 @@ export default function Checkout() {
       <View style={styles.item}>
         <ProductImage tint={p.tint} uri={p.photoUrls?.[0]} iconSize={16} style={styles.thumb} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Text variant="bodyMedium" numberOfLines={2}>{p.title}</Text>
+          <Text raw variant="bodyMedium" numberOfLines={2}>{p.title}</Text>
+          {variant ? <Text raw variant="caption" color={colors.text.secondary}>{[variant.size, variant.color].filter(Boolean).join(' · ')}</Text> : null}
           <Text variant="title">{formatPrice(p.price)}</Text>
         </View>
       </View>
