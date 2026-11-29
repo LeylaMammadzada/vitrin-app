@@ -28,6 +28,7 @@ export default function RootLayout() {
           <Stack.Screen name="section/[slug]" />
           <Stack.Screen name="product/[id]" />
           <Stack.Screen name="notifications" />
+          <Stack.Screen name="account-delete" options={{ presentation: 'modal' }} />
         </Stack>
       </SessionProvider>
     </SafeAreaProvider>
