@@ -6,6 +6,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 'Hansı branch/commit yığılsın (boş = bu branch). Məs. açıq PR-ın branch-ı'
+        required: false
+        default: ''
   push:
     branches: ['main', 'claude/**']
     paths-ignore: ['admin/**', '**/*.md', 'docs/**', 'legal-site/**']
@@ -23,6 +28,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -68,6 +75,6 @@ jobs:
         run: |
           TAG="apk-${{ github.run_number }}"
           gh release create "$TAG" "${{ steps.apk.outputs.name }}" \
-            --prerelease --target "${{ github.sha }}" \
+            --prerelease --target "$(git rev-parse HEAD)" \
             --title "Android test APK #${{ github.run_number }} (${{ steps.apk.outputs.short }})" \
-            --notes "Branch: ${{ github.ref_name }}. Test rejimi: SMS kodu 123456. Debug açarı ilə imzalanıb — yalnız test üçün."
+            --notes "Mənbə: ${{ inputs.source_ref || github.ref_name }}. Test rejimi: SMS kodu 123456. Debug açarı ilə imzalanıb — yalnız test üçün."
