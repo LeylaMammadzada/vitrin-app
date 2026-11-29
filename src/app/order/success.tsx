@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { goHome } from '@/navigation';
+import { useBackToHome } from '@/hooks/useHardwareBack';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ShieldCheck } from 'lucide-react-native';
 import { Button, Screen, Text, Timeline } from '@/components';
@@ -8,6 +9,7 @@ import { colors, radius } from '@/theme';
 
 /** 23 · Ödəniş uğurlu */
 export default function PaymentSuccess() {
+  useBackToHome();
   const { id = 'o1', total = '0' } = useLocalSearchParams<{ id?: string; total?: string }>();
   return (
     <Screen footer={

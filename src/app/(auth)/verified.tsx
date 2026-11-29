@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { goHome } from '@/navigation';
+import { useBackToHome } from '@/hooks/useHardwareBack';
 import { Check } from 'lucide-react-native';
 import { Badge, Button, Screen, Text } from '@/components';
 import { formatAzPhone } from '@/services/auth';
@@ -8,6 +9,7 @@ import { colors, radius, shadow } from '@/theme';
 
 /** 07 · Təsdiqləndi */
 export default function Verified() {
+  useBackToHome();
   const { phone, kycStatus } = useSession();
   const pending = kycStatus === 'pending';
   return (

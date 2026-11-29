@@ -58,3 +58,24 @@ Kod: `src/services/google.ts` (OAuth + PKCE, `expo-web-browser`). Gizli açar ap
 3. **Supabase** → Authentication → Sign In / Providers → Google → Enable, Client ID + Client Secret → Save.
 4. Supabase → Authentication → URL Configuration → Redirect URLs: `vitrin://**` və `exp://**` (Expo Go üçün).
 5. SQL Editor-da `supabase/migrations/20261129060000_google_profile.sql` (profilə Google adı və şəkli).
+
+## Android
+
+- Test APK: hər push-dan sonra GitHub **Releases → apk-N** (və ya Actions → Android APK → Artifacts). Expo hesabı lazım deyil.
+- Google Play prosesi, Data safety cavabları və buraxılış yoxlama siyahısı: [`docs/android-release.md`](docs/android-release.md).
+
+## QA
+
+```bash
+npm run verify        # typecheck + lint + Jest
+npm test              # yalnız Jest (src/__tests__)
+maestro test .maestro/   # E2E: OTP, KYC, elan, checkout, çat, Android geri düyməsi
+```
+
+CI (`.github/workflows/ci.yml`) hər PR-da typecheck, lint, Jest və Android bundle yığımını yoxlayır.
+Maestro emulatorda: Actions → **E2E Android (Maestro)** → Run workflow.
+
+## Hüquqi sənədlər
+
+Mətn: `src/legal/content.ts` (qaralama, hüquqşünas yoxlamalıdır). Tətbiqdə: Xoş gəldiniz və Profil ekranlarından.
+Statik sayt: `npm run legal:build` → `legal-site/` (privacy, terms, delete-account).

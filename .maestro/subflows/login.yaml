@@ -1,0 +1,23 @@
+# Test rejimi: istənilən düzgün +994 nömrə, kod 123456.
+# Real Supabase rejimində: test nömrəsi 51 921 23 93 (Supabase → Auth → Phone → Test OTP).
+appId: az.vitrin.app
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- tapOn:
+    id: start-phone
+- tapOn:
+    id: phone-input
+- inputText: ${PHONE || '519212393'}
+- tapOn:
+    id: send-code
+- extendedWaitUntil:
+    visible: SMS kodu daxil edin
+    timeout: 10000
+- inputText: ${OTP || '123456'}
+- extendedWaitUntil:
+    visible:
+      id: kyc-continue
+    timeout: 10000

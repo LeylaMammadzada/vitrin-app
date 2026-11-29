@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AtSign, BadgeCheck, BarChart3, Bell, Heart, LayoutGrid, LogOut, Package, Settings, UserPen } from 'lucide-react-native';
+import { AtSign, BadgeCheck, BarChart3, Bell, FileText, Heart, LayoutGrid, LogOut, Package, Settings, ShieldCheck, UserPen } from 'lucide-react-native';
 import { Avatar, Badge, ListRow, Screen, Text } from '@/components';
 import { colors, radius } from '@/theme';
 import { formatPrice } from '@/data/mock';
@@ -150,6 +150,11 @@ function MockProfile() {
         <ListRow icon={ic(Bell)} title="Bildirişlər" subtitle="Mesajlar, sifarişlər, doğrulama" onPress={() => router.push('/notifications')} testID="open-notifications" />
         <ListRow icon={ic(AtSign)} title="Instagram" subtitle="@aysel.style qoşulub" />
         <ListRow icon={ic(Settings)} title="Ayarlar" last />
+      </View>
+
+      <View style={[styles.list, { marginTop: 0, marginBottom: 24 }]}>
+        <ListRow icon={ic(ShieldCheck)} title="Məxfilik siyasəti" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy' } })} testID="open-privacy" />
+        <ListRow icon={ic(FileText)} title="İstifadə şərtləri" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} testID="open-terms" last />
       </View>
     </Screen>
   );
