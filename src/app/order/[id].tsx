@@ -90,6 +90,14 @@ export default function OrderStatus() {
 
       {!['refunded', 'cancelled'].includes(o.status) ? <View style={styles.card}><Timeline steps={steps(o)} /></View> : null}
 
+      {!buyer ? (
+        <View style={styles.card} testID="seller-payout">
+          <View style={styles.row}><Text variant="body" color={colors.text.secondary}>Məhsulun qiyməti</Text><Text variant="body">{formatPrice(o.amount)}</Text></View>
+          <View style={styles.row}><Text variant="body" color={colors.text.secondary}>Vitrin komissiyası</Text><Text variant="body">−{formatPrice(o.commission)}</Text></View>
+          <View style={[styles.row, { marginTop: 4 }]}><Text variant="bodyMedium">Sizə çatacaq</Text><Text variant="title">{formatPrice(o.sellerPayout)}</Text></View>
+        </View>
+      ) : null}
+
       {o.address && !buyer ? <Text variant="caption" color={colors.text.secondary} style={{ marginTop: 12 }}>Ünvan: {o.address}</Text> : null}
 
       {canConfirm ? (
@@ -106,5 +114,6 @@ const styles = StyleSheet.create({
   thumb: { width: 56, aspectRatio: 4 / 5, borderRadius: radius.sm },
   banner: { flexDirection: 'row', gap: 12, alignItems: 'center', marginTop: 16, padding: 16, borderRadius: radius.lg },
   bannerIcon: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
   card: { marginTop: 16, padding: 18, borderRadius: radius.lg, backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default },
 });
