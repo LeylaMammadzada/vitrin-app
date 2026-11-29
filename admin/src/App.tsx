@@ -25,6 +25,20 @@ const NAV: { id: Page; label: string; icon: string }[] = [
   { id: 'audit', label: 'Audit jurnalı', icon: '⎙' },
 ];
 
+/** Data yüklənmədisə, ağ/qara ekran əvəzinə səbəbi göstər (məs. miqrasiya işlədilməyib, 2FA sessiyası bitib). */
+let loadError: string | null = null;
+const loadErrorListeners = new Set<() => void>();
+function reportLoadError(e: unknown) {
+  console.error(e);
+  loadError = e instanceof Error ? e.message : String(e);
+  loadErrorListeners.forEach((l) => l());
+}
+function useLoadError() {
+  const [, force] = useState(0);
+  useEffect(() => { const l = () => force((n) => n + 1); loadErrorListeners.add(l); return () => { loadErrorListeners.delete(l); }; }, []);
+  return loadError;
+}
+
 const IDLE_LIMIT_MS = 30 * 60_000;
 
 export default function App() {
@@ -40,12 +54,13 @@ export default function App() {
     return () => { clearTimeout(t); ['mousedown', 'keydown', 'touchstart'].forEach((e) => window.removeEventListener(e, reset)); };
   }, [me]);
 
-  if (!me) return <Login onDone={(u) => { setSession(u); setMe(u); if (LIVE) loadAll().catch((e) => console.error(e)); }} />;
+  if (!me) return <Login onDone={(u) => { setSession(u); setMe(u); if (LIVE) loadAll().catch(reportLoadError); }} />;
   return <Shell me={me} onLogout={logout} />;
 }
 
 function Shell({ me, onLogout }: { me: AdminUser; onLogout: () => void }) {
   const db = useDB();
+  const loadErr = useLoadError();
   const [page, setPage] = useState<Page>(() => (location.hash.slice(1) as Page) || 'dashboard');
   const [menu, setMenu] = useState(false);
   const go = (p: Page) => { setPage(p); setMenu(false); try { history.replaceState(null, '', '#' + p); } catch { /* sandbox */ } window.scrollTo(0, 0); };
@@ -82,6 +97,7 @@ function Shell({ me, onLogout }: { me: AdminUser; onLogout: () => void }) {
           <button className="icon-btn" onClick={() => setMenu(true)} aria-label="Menyu">☰</button>
           <span className="brand"><span className="logo">V</span> Admin</span>
         </div>
+        {loadErr && <div className="demo-banner">Data yüklənmədi: {loadErr}. <button className="link" onClick={() => { loadError = null; loadAll().catch(reportLoadError); }}>Yenidən yoxla</button></div>}
         {LIVE ? null : <div className="demo-banner">Demo rejimi: mock data, dəyişikliklər səhifə yenilənəndə sıfırlanır.</div>}
         {page === 'dashboard' && <Dashboard go={go} />}
         {page === 'kyc' && <Kyc />}
