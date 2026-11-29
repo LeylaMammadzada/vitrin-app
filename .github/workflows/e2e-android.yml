@@ -4,6 +4,14 @@ name: E2E Android (Maestro)
 on:
   workflow_dispatch:
     inputs:
+      source_ref:
+        description: 'Branch/commit (boş = bu branch)'
+        required: false
+        default: ''
+      api_level:
+        description: 'Android API səviyyəsi'
+        required: false
+        default: '36'
       tags:
         description: 'Maestro tag filtri (boş = hamısı, məs. smoke)'
         required: false
@@ -15,6 +23,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,18 +50,20 @@ jobs:
       - name: Emulator + testlər
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ inputs.api_level || '36' }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: |
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            TAGS="${{ github.event.inputs.tags }}"; if [ -n "$TAGS" ]; then maestro test .maestro/ --include-tags "$TAGS" --format junit --output maestro-report.xml --test-output-dir maestro-out; else maestro test .maestro/ --format junit --output maestro-report.xml --test-output-dir maestro-out; fi
+          script: bash scripts/android-smoke.sh "${{ github.event.inputs.tags }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: maestro-report
           path: |
+            logcat.txt
+            crash.txt
+            crash-after-e2e.txt
+            launch.png
             maestro-report.xml
             maestro-out/
