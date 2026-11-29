@@ -117,6 +117,7 @@ export async function loadAll() {
     orders: orders.map((o) => ({
       id: o.number, listing_id: o.listing_id, buyer_id: o.buyer_id, seller_id: o.seller_id,
       amount: Number(o.amount) + Number(o.delivery_fee), commission: Number(o.commission),
+      seller_payout: Math.max(0, Math.round((Number(o.amount) - Number(o.commission)) * 100) / 100),
       courier: o.delivery === 'courier' ? 'Vitrin kuryer' : 'Özü götürür', status: o.status, created_at: o.created_at, updated_at: o.updated_at,
     })),
     disputes: disputes.map((d) => ({

@@ -194,7 +194,7 @@ export const terms: LegalDoc = {
       heading: '6. Qorunan ödəniş (escrow) və komissiya',
       body: [
         'Ödəniş tərəfdaş bank vasitəsilə qəbul edilir və alıcı məhsulu qəbul edənə qədər saxlanılır. Alıcı qəbulu təsdiqlədikdən və ya [48 saat] ərzində problem bildirmədikdə məbləğ satıcının balansına keçir.',
-        'Platforma hər uğurlu satışdan satıcıdan [X]% xidmət haqqı tutur. Mövcud tariflər tətbiqdə göstərilir və dəyişiklikdən ən azı [14 gün] əvvəl elan olunur.',
+        'Platforma hər uğurlu satışdan satıcıdan 5% xidmət haqqı (komissiya) tutur; alıcı əlavə komissiya ödəmir. Mövcud tariflər tətbiqdə göstərilir və dəyişiklikdən ən azı [14 gün] əvvəl elan olunur.',
         'Taksitlə ödəniş tərəfdaş bankın şərtləri ilə həyata keçirilir.',
       ],
     },

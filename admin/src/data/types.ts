@@ -90,8 +90,12 @@ export interface Order {
   listing_id: string;
   buyer_id: string;
   seller_id: string;
+  /** Alıcının ödədiyi cəmi (qiymət + çatdırılma) */
   amount: number;
+  /** Platforma komissiyası (qiymətin 5%-i, satıcıdan tutulur) */
   commission: number;
+  /** Satıcıya köçəcək: qiymət − komissiya (çatdırılma platformada qalır) */
+  seller_payout: number;
   courier: 'Vitrin kuryer' | 'Özü götürür';
   status: OrderStatus;
   created_at: string;
