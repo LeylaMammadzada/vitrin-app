@@ -32,6 +32,20 @@ if (tok) {
   console.log('[user] orders join:', await get(`orders?select=*,listing:listings(title,photos)&limit=2`, tok));
   for (const [fn, a] of [['my_admin_role', {}], ['config', { p_key: 'commission_pct' }], ['is_staff', {}]]) console.log(`[user] rpc ${fn}:`, await rpc(fn, a, tok));
 }
+if (tok) {
+  const uid = s.user.id;
+  const w = async (label, method, path, body) => {
+    const r = await fetch(`${URL_}/rest/v1/${path}`, { method, headers: { ...H(tok), Prefer: 'return=minimal' }, body: body ? JSON.stringify(body) : undefined });
+    console.log(`[write] ${label}: ${r.status} ${(await r.text()).slice(0, 160)}`);
+  };
+  console.log('[user] my orders (buyer+seller):', await get(`orders?select=number,status&or=(buyer_id.eq.${uid},seller_id.eq.${uid})`, tok));
+  console.log('[user] my conversations:', await get('my_conversations?select=other_name,last_message_preview&limit=10', tok));
+  console.log('[anon] feed count:', await get('listings?select=id&status=eq.active', null).then((x) => x.slice(0, 12)));
+  await w('favorite add', 'POST', 'favorites', { user_id: uid, listing_id: (await (await fetch(`${URL_}/rest/v1/listings?select=id&status=eq.active&seller_id=neq.${uid}&limit=1`, { headers: H(tok) })).json())[0]?.id });
+  await w('favorite del', 'DELETE', `favorites?user_id=eq.${uid}&created_at=gt.${new Date(Date.now() - 60000).toISOString()}`);
+  await w('profile update', 'PATCH', `profiles?id=eq.${uid}`, { city: 'Bakı' });
+  await w('analytics', 'POST', 'analytics_events', { user_id: uid, anon_id: 'probe', name: 'probe', props: {}, platform: 'android', app_version: 'probe' });
+}
 // Schema info: what columns/grants exist (via OpenAPI)
 const oa = await fetch(`${URL_}/rest/v1/`, { headers: H(tok) });
 const spec = await oa.json().catch(() => ({}));
