@@ -63,7 +63,7 @@ export async function must<T>(q: PromiseLike<{ data: T | null; error: unknown }>
 
 /** Sabit tint: elan/profil id-sindən rəng seçir (şəkil yüklənənə qədər yer tutucusu) */
 const TINTS: [string, string][] = [
-  ['#E9D3B5', '#F3ECE3'], ['#B9D3C4', '#EEF2EE'], ['#E8C3C6', '#F6EDEC'], ['#B7C3DD', '#EEEFF3'], ['#D6CFC6', '#F2EFEA'],
+  ['#E9D3B5', '#F3ECE3'], ['#D9C3A0', '#F4EDE2'], ['#E8C3C6', '#F6EDEC'], ['#CBBFB0', '#F1ECE5'], ['#D6CFC6', '#F2EFEA'],
 ];
 export function tintFor(id: string): [string, string] {
   let h = 0;

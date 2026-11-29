@@ -35,6 +35,8 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
+      - name: Versiya
+        run: node -e "const f='app.json',j=require('./'+f);j.expo.extra=Object.assign({},j.expo.extra,{build:'e2e',commit:process.argv[1]});require('fs').writeFileSync(f,JSON.stringify(j,null,2))" "$(git rev-parse --short HEAD)"
       - run: npx expo prebuild --platform android --no-install --clean
       - name: APK (emulator üçün x86_64)
         working-directory: android
@@ -65,5 +67,7 @@ jobs:
             crash.txt
             crash-after-e2e.txt
             launch.png
+            t*.png
+            *.png
             maestro-report.xml
             maestro-out/

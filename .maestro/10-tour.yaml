@@ -1,0 +1,143 @@
+appId: az.vitrin.app
+name: Tur — Leyla alıcı və satıcı kimi (redizayn, mağazalar, dillər)
+tags: [tour]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible:
+      id: lang-continue
+    timeout: 25000
+- takeScreenshot: t01-language
+- tapOn:
+    id: lang-az
+- tapOn:
+    id: lang-continue
+- extendedWaitUntil:
+    visible:
+      id: start-phone
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: t02-welcome
+- tapOn:
+    id: start-phone
+- tapOn:
+    id: phone-input
+- inputText: "519212393"
+- tapOn:
+    id: send-code
+- extendedWaitUntil:
+    visible: SMS kodu daxil edin
+    timeout: 10000
+- tapOn:
+    id: otp-input
+- inputText: "123456"
+- waitForAnimationToEnd
+- tapOn:
+    id: verify-code
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: tab-profile
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: story-nergiz.butik
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: t03-home
+- scroll
+- waitForAnimationToEnd
+- takeScreenshot: t04-home-shops
+- scroll
+- takeScreenshot: t05-home-new
+- scroll
+- takeScreenshot: t06-home-preloved
+# Mağaza vitrini
+- scrollUntilVisible:
+    element:
+      id: story-nergiz.butik
+    direction: UP
+- tapOn:
+    id: story-nergiz.butik
+- extendedWaitUntil:
+    visible:
+      id: follow
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: t07-store
+- scroll
+- takeScreenshot: t08-store-products
+# Məhsul: ölçü seçimi
+- tapOn:
+    id: product-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: buy
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: t09-product
+- scroll
+- tapOn:
+    id: size-M
+    optional: true
+- takeScreenshot: t10-product-variant
+- tapOn:
+    id: share
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: t11-story-share
+- back
+- back
+- back
+# Profil
+- tapOn:
+    id: tab-profile
+- extendedWaitUntil:
+    visible:
+      id: open-orders
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: t12-profile
+- tapOn:
+    id: open-orders
+- waitForAnimationToEnd
+- takeScreenshot: t13-orders
+- back
+- tapOn:
+    id: tab-messages
+- waitForAnimationToEnd
+- takeScreenshot: t14-messages
+- tapOn:
+    id: tab-sell
+- waitForAnimationToEnd
+- takeScreenshot: t15-sell
+# Dil: English
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: lang-pill
+- tapOn:
+    id: lang-en
+- back
+- waitForAnimationToEnd
+- takeScreenshot: t16-profile-en
+- tapOn:
+    id: tab-index
+- waitForAnimationToEnd
+- takeScreenshot: t17-home-en
+# Русский
+- tapOn:
+    id: tab-profile
+- tapOn:
+    id: lang-pill
+- tapOn:
+    id: lang-ru
+- back
+- tapOn:
+    id: tab-index
+- waitForAnimationToEnd
+- takeScreenshot: t18-home-ru

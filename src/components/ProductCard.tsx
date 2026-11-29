@@ -13,7 +13,7 @@ export function ProductCard({ product, onPress }: { product: Product; onPress?: 
   const liked = useFavoriteIds().has(product.id);
   const seller = product.sellerName ?? product.seller;
   return (
-    <Pressable style={styles.card} onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
+    <Pressable testID={`product-${product.id}`} style={styles.card} onPress={onPress} accessibilityRole="button" accessibilityLabel={product.title}>
       <View>
         <ProductImage tint={product.tint} uri={product.photoUrls?.[0]} style={styles.image} />
         <Pressable style={styles.heart} hitSlop={8} accessibilityLabel={t('Seçilmişlərə əlavə et')} onPress={() => { toggleFavorite(product.id).catch((e) => console.warn('favorite', e)); }}>

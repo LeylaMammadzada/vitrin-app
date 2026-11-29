@@ -1,10 +1,10 @@
 /* Vitrin admin: mobil tətbiqin tokenləri (src/theme/tokens.ts) ilə eyni rənglər */
 :root {
-  --ink: #15141A; --emerald: #0E5E4E; --emerald-soft: #E3F1EC; --gold: #B8925A; --gold-soft: #F5EDE0;
-  --canvas: #FAF8F5; --surface: #FFFFFF; --muted-bg: #F2EFEA;
+  --ink: #15141A; --emerald: #8A6B3F; --emerald-soft: #F3EBDD; --gold: #B8925A; --gold-soft: #F5EDE0;
+  --canvas: #F7F3EC; --surface: #FFFFFF; --muted-bg: #F2EFEA;
   --text: #15141A; --text-2: #6B6772; --text-3: #A19DA6;
   --border: #E8E4DE; --border-strong: #CFC9C1;
-  --success: #1F8A5B; --success-soft: #E4F3EB; --warning: #A8690A; --warning-soft: #FBF0DC;
+  --success: #8A6B3F; --success-soft: #F3EBDD; --warning: #A8690A; --warning-soft: #FBF0DC;
   --danger: #C8363D; --danger-soft: #FBE7E8; --info: #2F6FDE; --info-soft: #E6EEFC;
   --side: #15141A; --side-text: #D9D6DE;
   --radius: 12px; --shadow: 0 4px 16px rgba(0,0,0,.06);
@@ -15,8 +15,8 @@
     --canvas: #121115; --surface: #1C1B21; --muted-bg: #26242C;
     --text: #F2F0F4; --text-2: #A8A4AE; --text-3: #77737D;
     --border: #2E2C34; --border-strong: #423F48;
-    --emerald: #3FAE92; --emerald-soft: #173A32; --gold-soft: #3A3022;
-    --success: #4CC38A; --success-soft: #16352A; --warning: #E3A33B; --warning-soft: #3A2C13;
+    --emerald: #D9B66A; --emerald-soft: #3A3022; --gold-soft: #3A3022;
+    --success: #D9B66A; --success-soft: #3A3022; --warning: #E3A33B; --warning-soft: #3A2C13;
     --danger: #F0656B; --danger-soft: #3D1C1F; --info: #6E9BF0; --info-soft: #1B2A47;
     --side: #0C0B0E; --shadow: none; color-scheme: dark;
   }
@@ -25,8 +25,8 @@
   --canvas: #121115; --surface: #1C1B21; --muted-bg: #26242C;
   --text: #F2F0F4; --text-2: #A8A4AE; --text-3: #77737D;
   --border: #2E2C34; --border-strong: #423F48;
-  --emerald: #3FAE92; --emerald-soft: #173A32; --gold-soft: #3A3022;
-  --success: #4CC38A; --success-soft: #16352A; --warning: #E3A33B; --warning-soft: #3A2C13;
+  --emerald: #D9B66A; --emerald-soft: #3A3022; --gold-soft: #3A3022;
+  --success: #D9B66A; --success-soft: #3A3022; --warning: #E3A33B; --warning-soft: #3A2C13;
   --danger: #F0656B; --danger-soft: #3D1C1F; --info: #6E9BF0; --info-soft: #1B2A47;
   --side: #0C0B0E; --shadow: none; color-scheme: dark;
 }
@@ -49,7 +49,7 @@ code { background: var(--muted-bg); padding: 1px 5px; border-radius: 5px; }
 .side { width: 244px; flex-shrink: 0; background: var(--side); color: var(--side-text); display: flex; flex-direction: column; padding: 20px 12px; position: sticky; top: 0; height: 100vh; }
 .brand { display: flex; align-items: center; gap: 8px; font-family: Fraunces, serif; font-size: 19px; font-weight: 600; color: #fff; padding: 0 8px 20px; }
 .brand.big { color: var(--text); font-size: 22px; padding: 0 0 20px; }
-.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--emerald); color: #fff; display: grid; place-items: center; font-size: 16px; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); color: var(--gold); display: grid; place-items: center; font-size: 16px; }
 .brand-tag { font: 600 10.5px Inter, sans-serif; text-transform: uppercase; letter-spacing: .08em; background: var(--gold); color: #fff; border-radius: 5px; padding: 2px 6px; }
 nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: auto; }
 .nav { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: inherit; padding: 9px 10px; border-radius: 9px; cursor: pointer; text-align: left; }

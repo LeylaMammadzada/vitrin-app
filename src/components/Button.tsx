@@ -18,7 +18,7 @@ type Props = {
 
 const palette: Record<Variant, { bg: string; fg: string; border?: string }> = {
   primary: { bg: colors.brand.ink, fg: colors.text.inverse },
-  emerald: { bg: colors.brand.emerald, fg: colors.text.inverse },
+  emerald: { bg: colors.brand.ink, fg: colors.brand.foil[0], border: colors.brand.goldDeep },
   secondary: { bg: colors.bg.surface, fg: colors.text.primary, border: colors.border.strong },
   ghost: { bg: 'transparent', fg: colors.text.primary },
   gold: { bg: '#C9A169', fg: colors.brand.ink },

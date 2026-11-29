@@ -1,5 +1,6 @@
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import Constants from 'expo-constants';
 import { AtSign, BadgeCheck, BarChart3, Bell, FileText, Heart, Languages, LayoutGrid, LogOut, Package, Settings, Share2, ShieldCheck, Store, Trash2 } from 'lucide-react-native';
 import { Avatar, Badge, Button, ListRow, Screen, Text } from '@/components';
 import { LOCALES, t, useLocale } from '@/i18n';
@@ -137,8 +138,16 @@ function LiveProfile() {
         <ListRow icon={ic(FileText)} title="İstifadə şərtləri" onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'terms' } })} testID="open-terms" />
         <ListRow icon={<Trash2 size={18} color={colors.status.danger} strokeWidth={1.6} />} title="Hesabı sil" onPress={() => router.push('/account-delete')} testID="open-delete-account" last />
       </View>
+      <AppVersion />
     </Screen>
   );
+}
+
+/** Versiya: hansı APK-nın quraşdırıldığını yoxlamaq üçün */
+function AppVersion() {
+  const extra = (Constants.expoConfig?.extra ?? {}) as { build?: string; commit?: string };
+  const v = [Constants.expoConfig?.version, extra.build ? `#${extra.build}` : null, extra.commit].filter(Boolean).join(' · ');
+  return <Text raw variant="micro" color={colors.text.tertiary} align="center" style={{ marginBottom: 24 }} testID="app-version">Vitrin {v}</Text>;
 }
 
 /** 28 · Profil — mock (demo) versiyası */
