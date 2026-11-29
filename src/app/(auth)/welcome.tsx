@@ -3,14 +3,34 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { Zap } from 'lucide-react-native';
 import { signInWithSima } from '@/services/sima';
+import { signInWithGoogle } from '@/services/google';
+import { GoogleIcon } from '@/components/GoogleIcon';
 import { useSession } from '@/store/session';
 import { Badge, Button, ProductImage, Screen, Text } from '@/components';
 import { colors, radius, type } from '@/theme';
 
 /** 01 · Xoş gəldiniz */
 export default function Welcome() {
-  const { signIn, setKycMethod, setKycStatus } = useSession();
+  const { signIn, setKycMethod, setKycStatus, refreshProfile } = useSession();
   const [sima, setSima] = useState<'idle' | 'busy' | 'soon'>('idle');
+  const [google, setGoogle] = useState<'idle' | 'busy'>('idle');
+  const [googleErr, setGoogleErr] = useState<string | null>(null);
+
+  async function googleLogin() {
+    setGoogle('busy');
+    setGoogleErr(null);
+    const r = await signInWithGoogle();
+    setGoogle('idle');
+    if (!r.ok) {
+      if (r.error === 'not_enabled') setGoogleErr('Google ilə giriş hələ aktiv edilməyib. Telefon nömrəsi ilə davam edin.');
+      else if (r.error === 'network') setGoogleErr('Google ilə daxil olmaq alınmadı. Yenidən cəhd edin.');
+      return;
+    }
+    signIn(r.userId);
+    await refreshProfile();
+    // Alıcıdan KYC tələb olunmur: birbaşa vitrinə. Satıcı KYC-si "Sat" bölməsində soruşulur.
+    router.replace('/(tabs)');
+  }
 
   async function simaLogin() {
     setSima('busy');
@@ -27,6 +47,11 @@ export default function Welcome() {
       footer={
         <>
           <Button label="Telefon nömrəsi ilə başla" onPress={() => router.push('/phone')} testID="start-phone" />
+          <Button label="Google ilə davam et" variant="secondary" onPress={googleLogin} loading={google === 'busy'} testID="start-google"
+            icon={<GoogleIcon size={18} />} />
+          {googleErr ? (
+            <Text variant="caption" color={colors.status.danger} align="center" testID="google-error">{googleErr}</Text>
+          ) : null}
           <Button label="SİMA ilə daxil ol" variant="secondary" onPress={simaLogin} loading={sima === 'busy'} testID="start-sima"
             icon={<Zap size={18} color={colors.brand.emerald} strokeWidth={2} />} />
           {sima === 'soon' ? (
