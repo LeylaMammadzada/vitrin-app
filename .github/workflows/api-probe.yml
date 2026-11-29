@@ -1,0 +1,14 @@
+# Real Supabase-a qarşı icazə/permission yoxlaması (test nömrəsi). Əl ilə və ya skript dəyişəndə.
+name: API probe
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/api-probe.mjs', '.github/workflows/api-probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: set -a; . ./.env; set +a; node scripts/api-probe.mjs
