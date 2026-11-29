@@ -21,7 +21,7 @@ export function Screen({ children, footer, header, scroll = true, padded = true,
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: bg }]} edges={edges}>
       {header}
-      <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
         {scroll ? (
           <ScrollView contentContainerStyle={[styles.grow, ...inner]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {children}

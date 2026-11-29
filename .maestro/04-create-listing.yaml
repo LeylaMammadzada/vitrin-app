@@ -1,0 +1,61 @@
+appId: az.vitrin.app
+name: Elan yaratma (kamera → AI → yoxlama → dərc)
+tags: [smoke, listing]
+---
+- runFlow: subflows/login.yaml
+- runFlow: subflows/kyc-sima.yaml
+- tapOn:
+    id: start-selling
+- tapOn:
+    id: sell-camera
+# Kadr sayı ekrana görə dəyişə bilər: yoxlama ekranı açılana qədər çək
+- repeat:
+    while:
+      notVisible:
+        id: field-title
+    times: 8
+    commands:
+      - tapOn:
+          id: shutter
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 3000
+- extendedWaitUntil:
+    visible:
+      id: field-title
+    timeout: 60000
+# AI doldurduğu sahələri dəyişirik
+- tapOn:
+    id: field-title
+- eraseText: 80
+- inputText: "Zara qara palto, M ölçü"
+- tapOn:
+    id: field-price
+- eraseText: 10
+- inputText: "0"
+- assertVisible: Qiymət 0 ola bilməz
+- eraseText: 5
+- inputText: "85"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: review-continue
+- tapOn:
+    id: review-continue
+# Texnika olarsa IMEI addımı
+- runFlow:
+    when:
+      visible:
+        id: imei-input
+    commands:
+      - tapOn:
+          id: imei-input
+      - inputText: "490154203237518"
+      - tapOn:
+          id: imei-check
+      - tapOn:
+          id: imei-publish
+- extendedWaitUntil:
+    visible: Elanınız dərc olundu!
+    timeout: 15000
+- takeScreenshot: 04-listing-ok
