@@ -5,8 +5,10 @@ import { Button, Chip, LoadState, NavBar, ProductImage, Screen, Text } from '@/c
 import { formatPrice } from '@/data/mock';
 import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
 import { LIVE } from '@/services/db';
-import { fetchMyListings, setListingStatus } from '@/services/listings';
-import { fetchMyOrders, markShipped, STATUS_LABEL } from '@/services/orders';
+import { fetchDrafts, fetchMyListings, setListingStatus } from '@/services/listings';
+import { ListRow } from '@/components/ListRow';
+import { FileText, Layers, Wallet } from 'lucide-react-native';
+import { fetchMyOrders, STATUS_LABEL } from '@/services/orders';
 import { useSession } from '@/store/session';
 import { colors, radius } from '@/theme';
 
@@ -19,18 +21,16 @@ function LiveSellerDashboard() {
   const { profile } = useSession();
   const orders = useAsync(() => fetchMyOrders('seller'), []);
   const listings = useAsync(() => fetchMyListings(), []);
+  const drafts = useAsync(() => fetchDrafts(), []);
   useReloadOnFocus(orders.reload);
+  useReloadOnFocus(drafts.reload);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const toShip = (orders.data ?? []).filter((o) => o.status === 'paid_escrow');
   const other = (orders.data ?? []).filter((o) => o.status !== 'paid_escrow').slice(0, 10);
-  const mine = listings.data ?? [];
+  const mine = (listings.data ?? []).filter((l) => l.status !== 'draft');
   const views = mine.reduce((s, l) => s + (l.views ?? 0), 0);
 
-  async function ship(id: string) {
-    setBusy(id); setErr(null);
-    try { await markShipped(id); await orders.reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Alınmadı'); } finally { setBusy(null); }
-  }
   async function toggle(id: string, status?: string) {
     setBusy(id); setErr(null);
     try { await setListingStatus(id, status === 'active' ? 'archived' : 'active'); await listings.reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Alınmadı'); } finally { setBusy(null); }
@@ -46,6 +46,15 @@ function LiveSellerDashboard() {
       </View>
       {err ? <Text variant="caption" color={colors.status.danger} style={{ marginTop: 10 }}>{err}</Text> : null}
 
+      <View style={styles.links}>
+        <ListRow icon={<Wallet size={18} color={colors.text.primary} strokeWidth={1.8} />} title="Pul alacağım hesab" subtitle="IBAN — satışdan sonra pul bura köçür" onPress={() => router.push('/payout')} testID="link-payout" />
+        {drafts.data?.length ? (
+          <ListRow icon={<FileText size={18} color={colors.text.primary} strokeWidth={1.8} />} title={`Dərcə hazır qaralamalar (${drafts.data.length})`} subtitle="Instagram-dan idxal: qiyməti təsdiqləyib dərc edin"
+            onPress={() => router.push('/sell/drafts')} testID="link-drafts" />
+        ) : null}
+        {profile?.isBlogger ? <ListRow icon={<Layers size={18} color={colors.text.primary} strokeWidth={1.8} />} last title="Look yarat" subtitle="2–6 məhsulu bir obrazda göstərin" onPress={() => router.push('/seller/look-new')} testID="link-look" /> : null}
+      </View>
+
       <Text variant="h20" style={{ marginTop: 24, marginBottom: 12 }}>Göndərilməli sifarişlər</Text>
       <LoadState loading={orders.loading && !orders.data} error={orders.error} onRetry={orders.reload} empty={!orders.loading && !toShip.length} emptyTitle="Gözləyən sifariş yoxdur" />
       <View style={{ gap: 10 }}>
@@ -54,9 +63,9 @@ function LiveSellerDashboard() {
             <ProductImage tint={o.tint} uri={o.photoUrl} iconSize={0} style={styles.thumb} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text variant="bodyMedium" numberOfLines={1}>{o.title}</Text>
-              <Text variant="caption" color={colors.status.warning}>Ödənildi · 24 saat ərzində göndərin</Text>
+              <Text variant="caption" color={colors.status.warning}>Ödənildi · 72 saat ərzində {o.delivery === 'courier' ? 'kuryer çağırın' : 'görüşdə təhvil verin'}</Text>
             </View>
-            <View style={{ width: 96 }}><Button label="Göndər" loading={busy === o.id} onPress={() => ship(o.id)} testID={`ship-${o.number}`} /></View>
+            <View style={{ width: 96 }}><Button label="Aç" onPress={() => router.push({ pathname: '/order/[id]', params: { id: o.id } })} testID={`ship-${o.number}`} /></View>
           </Pressable>
         ))}
       </View>
@@ -177,6 +186,7 @@ function Stat({ label, value, delta, note, warn }: { label: string; value: strin
 }
 
 const styles = StyleSheet.create({
+  links: { marginTop: 20, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
   stat: { width: '48.5%', padding: 14, borderRadius: radius.lg, backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default, gap: 2 },
   card: { marginTop: 16, padding: 16, borderRadius: radius.lg, backgroundColor: colors.bg.surface, borderWidth: 1, borderColor: colors.border.default },

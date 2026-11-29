@@ -9,7 +9,8 @@
  *   dispute          alıcı   → disputed (pul donur)
  *   deliver          admin   shipped → delivered (kuryer inteqrasiyasına qədər)
  *   resolve          admin   disputed → completed | refunded   { disputeId, outcome: 'released'|'refunded', note }
- *   auto_release     cron    çatdırılıb və alıcı susub → completed   (header x-cron-secret)
+ *   auto_release     cron    çatdırılıb və alıcı susub → completed;
+ *                            72 saatda göndərilməyib → refunded; ödənilməmiş → cancelled   (header x-cron-secret)
  *
  * Rejim app_config.payments_mode-dan:
  *   'mock' → marketplace miqrasiyasındakı mock RPC-lər çağırılır (bank yoxdur), axın eynidir.
@@ -124,7 +125,18 @@ Deno.serve(async (req) => {
         done.push(o.number);
       } catch (e) { errors.push(`${o.number}: ${(e as Error).message}`); }
     }
-    return json({ ok: true, released: done, errors });
+    // Satıcı vaxtında göndərmədi → pul qaytarılır; ödənilməmiş köhnə sifariş → ləğv, elan açılır
+    const { data: overdue } = await admin.rpc('orders_due_for_cancel');
+    const cancelled: string[] = [];
+    for (const o of (overdue ?? []) as Order[]) {
+      try {
+        if (o.status === 'pending_payment') await transition(o.id, 'cancelled', 'cron', 'ödəniş vaxtı bitdi');
+        else if (mode === 'psp') await pspMoveMoney(o, 'refunded', 'cron', 'satıcı vaxtında göndərmədi');
+        else await transition(o.id, 'refunded', 'cron', 'satıcı vaxtında göndərmədi');
+        cancelled.push(o.number);
+      } catch (e) { errors.push(`${o.number}: ${(e as Error).message}`); }
+    }
+    return json({ ok: true, released: done, cancelled, errors });
   }
 
   const user = await requireUser(req);

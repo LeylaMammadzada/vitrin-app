@@ -13,6 +13,7 @@ import * as Linking from 'expo-linking';
 import type { CapturedPhoto } from '@/components/CameraSurface';
 import { supabase } from './supabase';
 import { callFunction } from './functions';
+import { track } from './analytics';
 
 export type KycShot = 'idFront' | 'idBack' | 'selfie';
 const shots: Partial<Record<KycShot, CapturedPhoto>> = {};
@@ -44,6 +45,7 @@ export type KycState = { status: 'none' | 'pending' | 'verified' | 'rejected'; r
  */
 export async function startKyc(method: KycFlowMethod): Promise<{ next: 'didit' | 'camera' | 'local' | 'verified' } | { error: string }> {
   kycFlow.target = 'local';
+  track('kyc_started', { method });
   if (!supabase) return { next: 'local' };
   const r = await callFunction<{ mode?: 'didit' | 'mock'; url?: string; status?: string }>('kyc-start', { method });
   if (!r.ok) return r.notDeployed ? { next: 'local' } : { error: r.error };

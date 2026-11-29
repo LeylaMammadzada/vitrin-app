@@ -73,6 +73,8 @@ npx eas-cli@latest submit -p android --latest               # internal track-a d
 
 ## 5. Data safety formu (Vitrin üçün cavablar)
 
+> Yenilənmiş tam versiya (Instagram, IBAN, analitika daxil), store mətnləri (az/ru/en) və qrafika: [`docs/play-store/listing.md`](play-store/listing.md).
+
 | Məlumat növü | Toplanır | Paylaşılır | Məqsəd | Məcburi |
 |---|---|---|---|---|
 | Telefon nömrəsi | Bəli | SMS provayderi (xidmət göstərən) | Hesab, təhlükəsizlik | Bəli |

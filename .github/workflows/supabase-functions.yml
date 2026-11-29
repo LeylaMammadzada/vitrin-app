@@ -23,7 +23,7 @@ jobs:
       - name: Deploy
         run: |
           # İstifadəçi tokenini funksiyalar özü yoxlayır (getUser); webhook-lar isə imza ilə qorunur
-          for fn in listing-ai kyc-start kyc-webhook payments payments-webhook push-send; do
+          for fn in listing-ai kyc-start kyc-webhook payments payments-webhook push-send instagram imei-check courier; do
             [ -d "supabase/functions/$fn" ] || continue
             supabase functions deploy "$fn" --project-ref "$PROJECT_REF" --no-verify-jwt
           done
