@@ -28,5 +28,6 @@ if [ $RC -ne 0 ]; then
   for w in "SMS kodu" "Kod yanlış" "Profil" "Mağazalar" "Xəta" "permission" "Yenidən"; do grep -q "$w" ui.json && echo "ekranda: $w"; done
 fi
 kill $LOGPID 2>/dev/null
-grep -n -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS" logcat.txt | head -300 > crash-after-e2e.txt || true
+grep -n -E "FATAL EXCEPTION|E AndroidRuntime|E/AndroidRuntime|ReactNativeJS.*(Error|Exception|Warning)|E ReactNativeJS|E/ReactNativeJS|SIGSEGV|libc .*Fatal|Process az.vitrin.app .*died|ANR in" logcat.txt | head -120 > crash-after-e2e.txt || true
+echo "===== crash-after-e2e.txt ====="; cut -c1-400 crash-after-e2e.txt
 exit $RC
