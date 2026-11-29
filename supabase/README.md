@@ -90,11 +90,11 @@ Miqrasiya: `migrations/20261128220000_kyc_payments_push.sql` (marketplace miqras
 - `deno test supabase/functions/_shared/didit.test.ts` — Didit imza yoxlaması, status xəritəsi
 
 
-## Audit 2026-11-29: `20261129100000_trust_growth.sql` + 3 yeni funksiya
+## Audit 2026-11-29: `20261129110000_trust_growth.sql` + 3 yeni funksiya
 
 **SQL Editor-da ardıcıllıq (hələ işlədilməyibsə):**
 `20261128210000_marketplace` → `20261128220000_kyc_payments_push` → `20261129060000_google_profile` →
-`20261129080000_delete_account` → **`20261129100000_trust_growth`** → `dev/test-helpers.sql`.
+`20261129080000_delete_account` → `20261129100000_commission_5pct` → **`20261129110000_trust_growth`** → `dev/test-helpers.sql`.
 
 Nə əlavə edir: translit axtarış (`search_text`), rəylər + reytinq, satıcını izləmək, "qiymət düşdü" və
 "yeni elan" bildirişləri, 3 təsdiqlənmiş şikayətdə avtomatik dondurma, 72 saatda göndərilməyən sifarişin ləğvi,

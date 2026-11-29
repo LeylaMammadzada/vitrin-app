@@ -117,7 +117,7 @@ function Funnel() {
   useEffect(() => {
     if (!LIVE) return;
     sb().rpc('admin_funnel', { p_days: 30 }).then(({ data, error }) => {
-      if (error) { setErr(error.message.includes('admin_funnel') ? 'Analitika miqrasiyası (20261129100000) hələ işlədilməyib' : error.message); return; }
+      if (error) { setErr(error.message.includes('admin_funnel') ? 'Analitika miqrasiyası (20261129110000) hələ işlədilməyib' : error.message); return; }
       setRows(Object.fromEntries((data as { step: string; users: number }[]).map((r) => [r.step, Number(r.users)])));
     });
   }, []);

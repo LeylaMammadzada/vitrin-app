@@ -12,7 +12,7 @@
 --  11. Telefon: batareya faizi, IMEI provayder nəticəsi                      FR-2.7, US-05
 --  12. Blogger "look" dəstləri                                                FR-3.4, US-14
 --
--- Ardıcıllıq: 20261129080000_delete_account.sql-dən SONRA SQL Editor-da bir dəfə işə salın.
+-- Ardıcıllıq: 20261129100000_commission_5pct.sql-dən SONRA SQL Editor-da bir dəfə işə salın.
 
 -- =====================================================================
 -- 0. Konfiqurasiya

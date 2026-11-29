@@ -91,7 +91,7 @@ export type FeedQuery = {
 
 const escapeLike = (s: string) => s.replace(/[%_\\,()]/g, (c) => `\\${c}`);
 
-/** search_text sütunu (20261129100000 miqrasiyası) hələ yoxdursa köhnə axtarışa keçirik */
+/** search_text sütunu (20261129110000 miqrasiyası) hələ yoxdursa köhnə axtarışa keçirik */
 let normalizedSearch = true;
 
 export async function fetchFeed(f: FeedQuery = {}): Promise<Product[]> {

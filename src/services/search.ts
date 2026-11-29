@@ -1,6 +1,6 @@
 /**
  * Axtarış normallaşdırması: "ayfon" = "iphone" = "айфон", "köynək" = "koynek".
- * Bazadakı public.search_normalize() (migrations/20261129100000_trust_growth.sql) ilə EYNİ qayda.
+ * Bazadakı public.search_normalize() (migrations/20261129110000_trust_growth.sql) ilə EYNİ qayda.
  * Birini dəyişsəniz, digərini də dəyişin (src/__tests__/search.test.ts hər ikisinin nümunələrini yoxlayır).
  */
 const CYR_MULTI: [string, string][] = [
