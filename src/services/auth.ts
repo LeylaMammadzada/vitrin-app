@@ -9,6 +9,7 @@
  * Ekranlar yalnız bu faylın funksiyalarını çağırır, Supabase-i birbaşa yox.
  */
 import { isSupabaseConfigured, supabase } from './supabase';
+import { track } from './analytics';
 
 /** Backend qoşulmayıbsa true: sınaq kodları ekranda göstərilir */
 export const MOCK_MODE = !isSupabaseConfigured;
@@ -66,6 +67,7 @@ export async function sendOtp(localDigits: string): Promise<{ ok: true } | Fail>
   try {
     const { error } = await supabase.auth.signInWithOtp({ phone: toE164(localDigits) });
     if (error) return { ok: false, error: mapError(error, 'network') };
+    track('otp_sent');
     return { ok: true };
   } catch {
     return { ok: false, error: 'network' };
@@ -81,6 +83,7 @@ export async function verifyOtp(localDigits: string, code: string): Promise<{ ok
   try {
     const { data, error } = await supabase.auth.verifyOtp({ phone: toE164(localDigits), token: code, type: 'sms' });
     if (error || !data.user) return { ok: false, error: error ? mapError(error, 'invalid_code') : 'invalid_code' };
+    track('signed_in', { method: 'phone' });
     return { ok: true, userId: data.user.id };
   } catch {
     return { ok: false, error: 'network' };

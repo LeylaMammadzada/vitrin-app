@@ -86,3 +86,30 @@ Miqrasiya: `migrations/20261128220000_kyc_payments_push.sql` (marketplace miqras
 ### Sınaqlar
 - `node --experimental-strip-types supabase/functions/_shared/escrow.test.ts` — vəziyyət maşını (+ SQL ilə eyniliyi)
 - `deno test supabase/functions/_shared/didit.test.ts` — Didit imza yoxlaması, status xəritəsi
+
+
+## Audit 2026-11-29: `20261129100000_trust_growth.sql` + 3 yeni funksiya
+
+**SQL Editor-da ardıcıllıq (hələ işlədilməyibsə):**
+`20261128210000_marketplace` → `20261128220000_kyc_payments_push` → `20261129060000_google_profile` →
+`20261129080000_delete_account` → **`20261129100000_trust_growth`** → `dev/test-helpers.sql`.
+
+Nə əlavə edir: translit axtarış (`search_text`), rəylər + reytinq, satıcını izləmək, "qiymət düşdü" və
+"yeni elan" bildirişləri, 3 təsdiqlənmiş şikayətdə avtomatik dondurma, 72 saatda göndərilməyən sifarişin ləğvi,
+görüşdə QR təhvil kodu, kuryer sahələri, satıcının IBAN-ı, analitika (`admin_funnel()`), Instagram hesabları,
+batareya faizi, blogger look-ları.
+
+**Yeni Edge Function-lar** (workflow avtomatik deploy edir): `instagram`, `imei-check`, `courier`.
+Açar yoxdursa hamısı mock/demo rejimində işləyir.
+
+| Secret | Nə üçün | Yoxdursa |
+|---|---|---|
+| `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | Meta developer app → Instagram API with Instagram Login | Instagram ekranı demo postlar göstərir |
+| `INSTAGRAM_REDIRECT_URI` | default `https://leylamammadzada.github.io/vitrin-app/ig-callback.html` (Meta app-da da eyni yazın) | default |
+| `IMEI_API_KEY`, `IMEI_SERVICE_ID` (+ `update app_config set value='provider' where key='imei_mode'`) | imeicheck.net (blacklist + model + iCloud) | Luhn yoxlaması (PROD ÜÇÜN DEYİL) |
+| `YANGO_TOKEN`, `COURIER_WEBHOOK_SECRET` (+ `update app_config set value='yango' where key='courier_mode'`) | Yango Delivery B2B | mock kuryer, "Test: kuryer çatdırdı" düyməsi |
+
+Cron (6-cı addımdakı `escrow-auto-release`) artıq həm 48 saatlıq avtomatik qəbulu, həm 72 saatda göndərilməyən
+sifarişin pulunu qaytarmağı, həm də 60 dəqiqədən köhnə ödənilməmiş sifarişin ləğvini edir — ayrıca cron lazım deyil.
+
+Kuryer webhook-u: `https://wdhhswvcqrmqvpqcxjnv.supabase.co/functions/v1/courier`, header `x-courier-secret`.

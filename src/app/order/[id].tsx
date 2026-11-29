@@ -3,11 +3,14 @@ import { StyleSheet, View } from 'react-native';
 import { goHome } from '@/navigation';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ShieldAlert, ShieldCheck, Truck } from 'lucide-react-native';
-import { Button, InfoBox, LoadState, NavBar, ProductImage, Screen, Text, Timeline, TimelineStep } from '@/components';
+import { Button, Field, HandoverCode, HandoverConfirm, InfoBox, LoadState, NavBar, ProductImage, ReviewForm, Screen, Text, Timeline, TimelineStep } from '@/components';
 import { formatPrice } from '@/data/mock';
 import { useAsync, useReloadOnFocus } from '@/hooks/useAsync';
-import { dateTime } from '@/services/db';
+import { dateTime, LIVE } from '@/services/db';
 import { cancelOrder, confirmOrder, getOrder, markShipped, Order, STATUS_LABEL } from '@/services/orders';
+import { bookCourier, COURIER_STATUS, getHandoverCode, simulateCourierDelivered } from '@/services/delivery';
+import { canReview, reviewForOrder } from '@/services/reviews';
+import { track } from '@/services/analytics';
 import { colors, radius } from '@/theme';
 
 const ORDER = ['paid_escrow', 'shipped', 'delivered', 'completed'] as const;
@@ -18,7 +21,7 @@ function steps(o: Order): TimelineStep[] {
   const buyer = o.role === 'buyer';
   return [
     { title: 'Ödənildi · pul qorunur', meta: dateTime(o.paidAt) || 'Ödəniş gözlənilir', state: o.paidAt ? 'done' : 'current' },
-    { title: o.delivery === 'courier' ? 'Satıcı göndərdi' : 'Görüş təyin olundu', meta: dateTime(o.shippedAt) || '24 saat ərzində', state: o.shippedAt ? 'done' : st(0) === 'done' ? 'current' : 'todo' },
+    { title: o.delivery === 'courier' ? 'Kuryer yoldadır' : 'Görüşdə təhvil', meta: dateTime(o.shippedAt) || '72 saat ərzində', state: o.shippedAt ? 'done' : st(0) === 'done' ? 'current' : 'todo' },
     { title: buyer ? 'Qəbul edin' : 'Alıcı qəbul edir', meta: o.completedAt ? 'Qəbul edildi' : 'Məhsulu yoxlayıb təsdiqləyin', state: o.completedAt ? 'done' : o.shippedAt ? 'current' : 'todo' },
     { title: 'Pul satıcıya keçir', meta: o.completedAt ? dateTime(o.completedAt) : 'Qəbuldan dərhal sonra', state: o.completedAt ? 'done' : 'todo' },
   ];
@@ -30,8 +33,12 @@ export default function OrderStatus() {
   const q = useAsync(() => getOrder(id), [id]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [pickup, setPickup] = useState('');
   useReloadOnFocus(q.reload);
   const o = q.data;
+  const meetupPaid = !!o && o.delivery === 'meetup' && ['paid_escrow', 'shipped'].includes(o.status);
+  const codeQ = useAsync(async () => (o && o.role === 'seller' && meetupPaid ? getHandoverCode(o.id) : null), [o?.id, o?.status]);
+  const reviewQ = useAsync(async () => (o && canReview(o) ? reviewForOrder(o.id) : null), [o?.id, o?.status]);
 
   if (!o) return <Screen header={<NavBar title="Sifariş" />}><LoadState loading={q.loading} error={q.error} empty={!q.loading} emptyTitle="Sifariş tapılmadı" onRetry={q.reload} /></Screen>;
 
@@ -45,15 +52,26 @@ export default function OrderStatus() {
   const canConfirm = buyer && ['shipped', 'delivered'].includes(o.status);
   const canDispute = buyer && ['paid_escrow', 'shipped', 'delivered'].includes(o.status);
   const canCancel = buyer && ['pending_payment', 'paid_escrow'].includes(o.status);
-  const canShip = !buyer && o.status === 'paid_escrow';
+  const canShip = !buyer && o.status === 'paid_escrow' && o.delivery === 'courier';
+  const courierText = o.courierStatus ? COURIER_STATUS[o.courierStatus] ?? o.courierStatus : null;
+
+  async function callCourier() {
+    setBusy(true); setErr(null);
+    try {
+      const r = await bookCourier(o!.id, pickup);
+      if ('fallback' in r) q.setData(await markShipped(o!.id)); // kuryer funksiyası hələ yoxdur: əvvəlki "Göndərdim"
+      else q.reload();
+    } catch (e) { setErr(e instanceof Error ? e.message : 'Alınmadı'); } finally { setBusy(false); }
+  }
 
   let footer;
   if (done) footer = <Button label="Vitrinə qayıt" variant="secondary" onPress={() => goHome()} />;
   else footer = (
     <>
       {err ? <Text variant="caption" color={colors.status.danger}>{err}</Text> : null}
-      {canShip ? <Button label={o.delivery === 'courier' ? 'Göndərdim' : 'Təhvil verdim'} variant="emerald" loading={busy} onPress={() => act(markShipped)} testID="ship" /> : null}
-      {canConfirm ? <Button label="Məhsulu qəbul edirəm" variant="emerald" loading={busy} onPress={() => act(confirmOrder)} testID="accept" /> : null}
+      {canShip ? <Button label="Kuryer çağır" variant="emerald" loading={busy} disabled={LIVE && pickup.trim().length < 5} onPress={callCourier} testID="ship" /> : null}
+      {canConfirm ? <Button label="Məhsulu qəbul edirəm" variant="emerald" loading={busy}
+        onPress={() => act(async (id) => { const r = await confirmOrder(id); track('order_completed', { delivery: r.delivery }); return r; })} testID="accept" /> : null}
       {canDispute ? <Button label="Problem var" variant="ghost" onPress={() => router.push({ pathname: '/order/dispute', params: { id: o.id } })} testID="problem" /> : null}
       {canCancel && !canConfirm ? <Button label="Sifarişi ləğv et" variant="ghost" loading={busy} onPress={() => act(cancelOrder)} testID="cancel" /> : null}
     </>
@@ -67,7 +85,7 @@ export default function OrderStatus() {
         ? { bg: colors.text.secondary, Icon: ShieldCheck, title: STATUS_LABEL[o.status], text: o.status === 'refunded' ? 'Pul alıcının kartına qaytarılır.' : 'Sifariş ləğv edildi.' }
         : o.status === 'shipped'
           ? { bg: colors.brand.ink, Icon: Truck, title: buyer ? 'Məhsul yoldadır' : 'Göndərildi', text: buyer ? 'Gələndə yoxlayıb “Qəbul edirəm” düyməsini basın.' : 'Alıcı qəbul edəndə pul sizə keçəcək.' }
-          : { bg: colors.brand.ink, Icon: ShieldCheck, title: STATUS_LABEL[o.status], text: buyer ? 'Satıcı 24 saat ərzində göndərməlidir.' : 'Məhsulu 24 saat ərzində göndərin.' };
+          : { bg: colors.brand.ink, Icon: ShieldCheck, title: STATUS_LABEL[o.status], text: o.delivery === 'meetup' ? (buyer ? 'Satıcı ilə görüşün, məhsulu yoxlayıb QR kodu skan edin.' : 'Görüşdə alıcıya təhvil kodunu göstərin.') : buyer ? 'Satıcı 72 saat ərzində göndərməlidir, yoxsa pul avtomatik qaytarılır.' : 'Məhsulu 72 saat ərzində göndərin, yoxsa sifariş ləğv olunur.' };
 
   return (
     <Screen header={<NavBar title={`Sifariş ${o.number}`} />} footer={footer}>
@@ -92,9 +110,32 @@ export default function OrderStatus() {
 
       {o.address && !buyer ? <Text variant="caption" color={colors.text.secondary} style={{ marginTop: 12 }}>Ünvan: {o.address}</Text> : null}
 
+      {canShip ? (
+        <View style={[styles.card, { gap: 10 }]}>
+          <Text variant="title">Kuryer məhsulu sizdən götürəcək</Text>
+          <Field label="Götürmə ünvanı" value={pickup} onChangeText={setPickup} placeholder="Məs: Nərimanov, Ə. Rəcəbli 12, mən. 5" testID="pickup" />
+          <Text variant="caption" color={colors.text.secondary}>Kuryer çağıranda sifariş “Yoldadır” olur, alıcıya bildiriş gedir.</Text>
+        </View>
+      ) : null}
+
+      {o.delivery === 'courier' && courierText && ['shipped', 'delivered'].includes(o.status) ? (
+        <View style={[styles.card, { gap: 6 }]} testID="courier-status">
+          <Text variant="title">Kuryer: {courierText}</Text>
+          {o.courierRef ? <Text variant="caption" color={colors.text.secondary}>İzləmə nömrəsi: {o.courierRef}</Text> : null}
+          {o.status === 'shipped' && o.courierRef?.startsWith('MOCK-') ? (
+            <Button label="Test: kuryer çatdırdı" variant="ghost" onPress={async () => { await simulateCourierDelivered(o.id); q.reload(); }} />
+          ) : null}
+        </View>
+      ) : null}
+
+      {!buyer && meetupPaid && codeQ.data ? <HandoverCode orderId={o.id} code={codeQ.data} /> : null}
+      {buyer && meetupPaid ? <HandoverConfirm orderId={o.id} onDone={q.reload} /> : null}
+
+      {canReview(o) && !reviewQ.loading ? <ReviewForm orderId={o.id} existing={reviewQ.data} onSaved={(r) => reviewQ.setData(r)} /> : null}
+
       {canConfirm ? (
         <View style={{ marginTop: 16, marginBottom: 8 }}>
-          <InfoBox>Qəbul etməsəniz, 24 saat sonra problem bildirmək imkanı bağlanır və pul avtomatik satıcıya keçir.</InfoBox>
+          <InfoBox>Çatdırılmadan 48 saat sonra problem bildirmək imkanı bağlanır və pul avtomatik satıcıya keçir.</InfoBox>
         </View>
       ) : null}
     </Screen>

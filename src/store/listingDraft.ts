@@ -43,10 +43,10 @@ export const listingDraft = {
 };
 
 /** Qaralamanı bazaya dərc edir (şəkillər Storage-a). IMEI telefon üçün. */
-export async function publishDraft(imei?: string) {
+export async function publishDraft(imei?: string, batteryHealth?: number) {
   if (!draft.form) throw new Error('Elan məlumatları yoxdur');
   const photos = draft.processed?.length ? draft.processed : draft.photos;
-  return createListing({ ...draft.form, imei, photos });
+  return createListing({ ...draft.form, imei, batteryHealth, photos });
 }
 
 export function useListingDraft() {

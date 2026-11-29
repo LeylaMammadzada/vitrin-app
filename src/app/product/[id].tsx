@@ -110,7 +110,7 @@ export default function ProductScreen() {
             <Text variant="title">IMEI yoxlama hesabatı</Text>
             <Text variant="caption" color={colors.text.secondary}>{p.createdAt ? new Date(p.createdAt).toLocaleDateString('az-AZ') : imeiReport.date}</Text>
           </View>
-          {(LIVE ? ['IMEI formatı və nəzarət rəqəmi düzgündür', 'Model elanla uyğundur'] : imeiReport.checks).map((c) => (
+          {(LIVE ? ['Oğurluq və blok bazalarında yoxdur', 'Model elanla uyğundur', ...(p.batteryHealth ? [`Batareya sağlamlığı: ${p.batteryHealth}%`] : [])] : imeiReport.checks).map((c) => (
             <View key={c} style={styles.check}>
               <View style={styles.checkIcon}><Check size={12} color={colors.text.inverse} strokeWidth={3} /></View>
               <Text variant="body">{c}</Text>

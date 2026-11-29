@@ -6,6 +6,9 @@ import * as mock from '@/data/mock';
 import type { Blogger, Product, SectionSlug, Seller } from '@/data/mock';
 import type { StdPhoto } from './photos';
 import { base64ToBytes, db, friendly, LIVE, must, requireUserId, tintFor } from './db';
+import { callFunction } from './functions';
+import { normalizeSearch, searchTokens } from './search';
+import { track } from './analytics';
 
 export const PHOTO_BUCKET = 'listing-photos';
 
@@ -25,6 +28,7 @@ export type ListingRow = {
   photos: string[]; status: Product['status']; section: SectionSlug; department: string; color: string | null;
   material: string | null; worn_times: number | null; retail_price: number | null; district: string | null;
   imei_verified: boolean; views: number; created_at: string; seller?: SellerJoin;
+  battery_health?: number | null; import_source?: 'instagram' | null;
 };
 
 const SELECT = '*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district)';
@@ -65,6 +69,8 @@ export function toProduct(r: ListingRow): Product {
     color: r.color ?? undefined,
     createdAt: r.created_at,
     views: r.views,
+    batteryHealth: r.battery_health ?? undefined,
+    importSource: r.import_source ?? undefined,
   };
 }
 
@@ -85,13 +91,31 @@ export type FeedQuery = {
 
 const escapeLike = (s: string) => s.replace(/[%_\\,()]/g, (c) => `\\${c}`);
 
+/** search_text sütunu (20261129100000 miqrasiyası) hələ yoxdursa köhnə axtarışa keçirik */
+let normalizedSearch = true;
+
 export async function fetchFeed(f: FeedQuery = {}): Promise<Product[]> {
   if (!LIVE) return mockFeed(f);
+  try {
+    return await queryFeed(f, normalizedSearch);
+  } catch (e) {
+    if (normalizedSearch && f.q?.trim() && /search_text/.test((e as Error).message)) {
+      normalizedSearch = false;
+      return queryFeed(f, false);
+    }
+    throw e;
+  }
+}
+
+async function queryFeed(f: FeedQuery, normalized: boolean): Promise<Product[]> {
   let q = db().from('listings').select(SELECT).eq('status', 'active').order('created_at', { ascending: false }).limit(f.limit ?? 60);
   if (f.section) q = q.eq('section', f.section);
   if (f.department && f.department !== 'Hamısı') q = q.eq('department', f.department);
   const term = f.q?.trim();
-  if (term) {
+  if (term && normalized) {
+    // "ayfon 13" → iphone AND 13 (translit, kiril, azərbaycan hərfləri eyni)
+    for (const t of searchTokens(term)) q = q.ilike('search_text', `%${escapeLike(t)}%`);
+  } else if (term) {
     const t = escapeLike(term);
     q = q.or(`title.ilike.%${t}%,brand.ilike.%${t}%,department.ilike.%${t}%`);
   }
@@ -113,13 +137,17 @@ const enrich = (p: Product): Product => {
 };
 
 function mockFeed(f: FeedQuery): Product[] {
-  const term = f.q?.trim().toLowerCase();
+  const tokens = f.q?.trim() ? searchTokens(f.q) : [];
+  const matches = (p: Product) => {
+    const hay = normalizeSearch(`${p.title} ${p.brand ?? ''} ${p.category}`);
+    return tokens.every((t) => hay.includes(t));
+  };
   const lo = f.minPrice || 0;
   const hi = f.maxPrice || Infinity;
   return mock.products.filter((p) =>
     (!f.section || p.section === f.section) &&
     (!f.department || f.department === 'Hamısı' || p.category === f.department) &&
-    (!term || p.title.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)) &&
+    (!tokens.length || matches(p)) &&
     p.price >= lo && p.price <= hi &&
     (!f.conditions?.length || (p.condition && f.conditions.includes(p.condition))) &&
     (!f.storage || p.title.includes(f.storage)) &&
@@ -134,6 +162,7 @@ export async function getListing(id: string): Promise<Product | null> {
   const row = await must(db().from('listings').select(SELECT).eq('id', id).maybeSingle());
   if (!row) return null;
   db().rpc('bump_listing_view', { p_id: id }).then(() => undefined, () => undefined);
+  track('listing_viewed', { listing: id });
   return toProduct(row as unknown as ListingRow);
 }
 
@@ -144,6 +173,7 @@ const fmtFollowers = (n?: number | null) => (n ? (n >= 1000 ? `${Math.round(n / 
 type ProfileRow = {
   id: string; full_name: string | null; handle: string | null; bio: string | null; kyc_status: string; is_blogger: boolean;
   instagram: string | null; followers: number | null; district: string | null; rating: number | null; sales_count: number; avatar_url: string | null;
+  review_count?: number; follower_count?: number;
 };
 
 const toSeller = (p: ProfileRow): Seller => ({
@@ -160,6 +190,8 @@ const toSeller = (p: ProfileRow): Seller => ({
   replyTime: '—',
   district: p.district ?? 'Bakı',
   tint: tintFor(p.id),
+  reviewCount: p.review_count ?? undefined,
+  followerCount: p.follower_count ?? undefined,
 });
 
 export async function getSeller(handleOrId: string): Promise<Seller | null> {
@@ -207,6 +239,8 @@ export type NewListing = {
   price: number;
   description?: string;
   imei?: string;
+  /** Telefon: batareya sağlamlığı (%) — ekran şəklindən satıcı yazır */
+  batteryHealth?: number;
   photos: StdPhoto[];
 };
 
@@ -257,6 +291,7 @@ export async function createListing(l: NewListing): Promise<{ id: string; imeiVe
     condition: conditionFromLabel(l.condition),
     price: l.price,
     imei: l.imei || null,
+    ...(l.batteryHealth ? { battery_health: l.batteryHealth } : {}),
     photos,
     section: l.section,
     department,
@@ -264,14 +299,52 @@ export async function createListing(l: NewListing): Promise<{ id: string; imeiVe
   }).select('id').single());
   const id = (row as unknown as { id: string }).id;
   let imeiVerified = false;
-  if (l.imei) {
-    const { data } = await db().rpc('check_listing_imei', { p_listing: id });
-    imeiVerified = (data as { result?: string } | null)?.result === 'clean';
-  }
+  if (l.imei) imeiVerified = (await checkImei(id)) === 'clean';
+  track('listing_published', { kind: l.kind, section: l.section, imei: imeiVerified });
   return { id, imeiVerified };
+}
+
+/**
+ * IMEI yoxlaması: Edge Function `imei-check` (provayder rejimi), deploy olunmayıbsa bazadakı mock (Luhn).
+ * Nəticə: clean | blacklisted | mismatch | icloud_locked | error
+ */
+export async function checkImei(listingId: string): Promise<string> {
+  const r = await callFunction<{ ok: boolean; result: string }>('imei-check', { listingId });
+  if (r.ok) return r.data.result;
+  const { data } = await db().rpc('check_listing_imei', { p_listing: listingId });
+  return (data as { result?: string } | null)?.result ?? 'error';
 }
 
 export async function setListingStatus(id: string, status: 'active' | 'archived') {
   if (!LIVE) return;
   await must(db().from('listings').update({ status }).eq('id', id));
+}
+
+// ---------- Qaralamalar (Instagram idxalı) ----------
+/** Satıcının dərc olunmamış qaralamaları */
+export async function fetchDrafts(): Promise<Product[]> {
+  if (!LIVE) return [];
+  const uid = await requireUserId();
+  const rows = await must(db().from('listings').select(SELECT).eq('seller_id', uid).eq('status', 'draft')
+    .order('created_at', { ascending: false }));
+  return (rows as unknown as ListingRow[]).map(toProduct);
+}
+
+export type DraftEdit = { title: string; price: number; description?: string; imei?: string; batteryHealth?: number };
+
+/** Qaralamanı satıcı təsdiqləyir (qiymət mütləq) → aktiv. Telefonsa IMEI yoxlanılır. */
+export async function publishDraftListing(id: string, e: DraftEdit): Promise<{ imeiResult?: string }> {
+  if (!LIVE) return {};
+  if (!(e.price > 0)) throw new Error('Qiyməti yazın');
+  await must(db().from('listings').update({
+    title: e.title.trim(), price: e.price, description: e.description?.trim() || null,
+    ...(e.imei ? { imei: e.imei } : {}), ...(e.batteryHealth ? { battery_health: e.batteryHealth } : {}),
+    status: 'active',
+  }).eq('id', id));
+  return e.imei ? { imeiResult: await checkImei(id) } : {};
+}
+
+export async function deleteDraft(id: string) {
+  if (!LIVE) return;
+  await must(db().from('listings').delete().eq('id', id).eq('status', 'draft'));
 }

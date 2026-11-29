@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vitrin · Satıcı vitrini</title>
+<meta name="description" content="Şəxsiyyəti təsdiqlənmiş satıcının Vitrin-dəki vitrini. Pul alıcı malı qəbul edənə qədər qorunur.">
+<style>
+:root{--bg:#FAF8F5;--surface:#FFFFFF;--ink:#16181D;--muted:#5B6170;--line:#E7E2DA;--accent:#0E5E4E;--gold:#B08A3E}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--surface:#1A1D21;--ink:#F1EEE9;--muted:#A3A9B5;--line:#2A2E35;--accent:#4FBF9F;--gold:#D9B66A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+.logo{font:600 26px/1 Georgia,serif;color:var(--ink);text-decoration:none}
+.head{display:flex;gap:16px;align-items:center;margin:24px 0 8px}
+.av{width:72px;height:72px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 28px Georgia,serif;flex:none;border:3px solid var(--gold)}
+h1{font-size:24px;margin:0}.muted{color:var(--muted);font-size:14px;margin:2px 0}
+.badges span{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#E3F1EC;color:#0E5E4E;margin-right:6px}
+@media (prefers-color-scheme:dark){.badges span{background:#163B33;color:#9FE1CC}}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}
+.btn{flex:1;min-width:150px;text-align:center;padding:14px 16px;border-radius:14px;font-weight:600;text-decoration:none;background:var(--ink);color:var(--bg)}
+.btn.alt{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}
+.card img,.ph{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--line)}
+.card div{padding:8px 10px}.card b{display:block;font-size:15px}.card small{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{margin-top:28px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="../">Vitrin</a>
+  <section id="app"><p class="muted" style="margin-top:24px">Yüklənir…</p></section>
+  <p class="note">Vitrin-də hər satıcının şəxsiyyəti təsdiqlənib, ödəniş isə siz malı qəbul edənə qədər bankda qorunur.</p>
+</main>
+<script>
+(function () {
+  // İctimai (publishable) açar — yalnız RLS ilə hamıya açıq olan məlumatı oxuyur.
+  var SB = 'https://wdhhswvcqrmqvpqcxjnv.supabase.co';
+  var KEY = 'sb_publishable_oXLukepv0_w5UqhMhT6Bhg_7LFGUZ2D';
+  var APP_STORE = '';   // App Store linki çıxanda
+  var PLAY = '';        // Google Play linki çıxanda
+  var q = new URLSearchParams(location.search);
+  var handle = (q.get('h') || '').replace(/^@/, '').toLowerCase();
+  var root = document.getElementById('app');
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function get(path) {
+    return fetch(SB + '/rest/v1/' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function photo(p) {
+    if (!p) return null;
+    return /^https?:/.test(p) ? p : SB + '/storage/v1/object/public/listing-photos/' + p.split('/').map(encodeURIComponent).join('/');
+  }
+  function fail(msg) { root.textContent = ''; root.appendChild(el('p', { class: 'muted', style: 'margin-top:24px' }, msg)); }
+
+  if (!/^[a-z0-9_.]{2,30}$/.test(handle)) return fail('Vitrin tapılmadı.');
+  var deep = 'vitrin://store/' + encodeURIComponent(handle);
+
+  get('profiles?select=id,full_name,handle,bio,kyc_status,is_blogger,instagram,rating,sales_count&handle=eq.' + encodeURIComponent(handle))
+    .then(function (rows) {
+      var s = rows[0];
+      if (!s) return fail('Vitrin tapılmadı.');
+      var name = s.full_name || '@' + s.handle;
+      document.title = name + ' · Vitrin';
+      root.textContent = '';
+      var head = el('div', { class: 'head' });
+      head.appendChild(el('div', { class: 'av' }, name.charAt(0).toUpperCase()));
+      var info = el('div');
+      info.appendChild(el('h1', null, name));
+      var meta = [];
+      if (s.instagram) meta.push('@' + String(s.instagram).replace(/^@/, ''));
+      if (s.sales_count) meta.push(s.sales_count + ' satış');
+      if (s.rating) meta.push(s.rating + ' ★');
+      info.appendChild(el('p', { class: 'muted' }, meta.join(' · ')));
+      var b = el('div', { class: 'badges' });
+      if (s.kyc_status === 'verified') b.appendChild(el('span', null, 'Şəxsiyyət təsdiqlənib'));
+      if (s.is_blogger) b.appendChild(el('span', null, 'Blogger'));
+      info.appendChild(b);
+      head.appendChild(info);
+      root.appendChild(head);
+      if (s.bio) root.appendChild(el('p', { class: 'muted' }, s.bio));
+
+      var cta = el('div', { class: 'cta' });
+      cta.appendChild(el('a', { class: 'btn', href: deep }, 'Tətbiqdə aç'));
+      if (PLAY) cta.appendChild(el('a', { class: 'btn alt', href: PLAY }, 'Google Play'));
+      if (APP_STORE) cta.appendChild(el('a', { class: 'btn alt', href: APP_STORE }, 'App Store'));
+      root.appendChild(cta);
+
+      return get('listings?select=id,title,price,photos&status=eq.active&seller_id=eq.' + s.id + '&order=created_at.desc&limit=30').then(function (ls) {
+        if (!ls.length) return root.appendChild(el('p', { class: 'muted' }, 'Hazırda aktiv elan yoxdur.'));
+        var g = el('div', { class: 'grid' });
+        ls.forEach(function (l) {
+          var a = el('a', { class: 'card', href: 'vitrin://product/' + l.id });
+          var src = photo(l.photos && l.photos[0]);
+          a.appendChild(src ? el('img', { src: src, alt: l.title, loading: 'lazy' }) : el('div', { class: 'ph' }));
+          var d = el('div');
+          d.appendChild(el('b', null, Number(l.price).toLocaleString('az-AZ') + ' ₼'));
+          d.appendChild(el('small', null, l.title));
+          a.appendChild(d);
+          g.appendChild(a);
+        });
+        root.appendChild(g);
+      });
+    })
+    .catch(function () { fail('Vitrini yükləmək alınmadı. Bir az sonra yenidən cəhd edin.'); });
+})();
+</script>
+</body>
+</html>

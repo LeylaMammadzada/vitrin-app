@@ -6,24 +6,16 @@ import { Button, Field, InfoBox, NavBar, Screen, Text } from '@/components';
 import { MOCK_MODE } from '@/services/auth';
 import { publishDraft, useListingDraft } from '@/store/listingDraft';
 import { colors, radius } from '@/theme';
+import { isValidImei } from '@/services/imei';
 
-/** Luhn yoxlaması: IMEI 15 rəqəmdir və son rəqəm nəzarət rəqəmidir */
-export function isValidImei(imei: string) {
-  if (!/^\d{15}$/.test(imei)) return false;
-  let sum = 0;
-  for (let i = 0; i < 15; i++) {
-    let d = Number(imei[i]);
-    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-    sum += d;
-  }
-  return sum % 10 === 0;
-}
+export { isValidImei };
 
 const results = ['iPhone 15 Pro · 256 GB · model uyğundur', 'Oğurluq bazasında yoxdur', 'Operator bloku yoxdur', 'iCloud kilidi açıqdır'];
 
 /** 19 · IMEI yoxlaması (sınaq: Luhn düzgündürsə "keçdi") */
 export default function ImeiScreen() {
   const [imei, setImei] = useState('');
+  const [battery, setBattery] = useState('');
   const [state, setState] = useState<'idle' | 'checking' | 'passed' | 'failed'>('idle');
   const [listingId, setListingId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -42,7 +34,7 @@ export default function ImeiScreen() {
         setState('passed');
         return;
       }
-      const r = await publishDraft(imei);
+      const r = await publishDraft(imei, battery ? Number(battery) : undefined);
       setListingId(r.id);
       setState(r.imeiVerified ? 'passed' : 'failed');
     } catch (e) {
@@ -68,11 +60,15 @@ export default function ImeiScreen() {
         keyboardType="number-pad" placeholder="35 123456 789012 3" testID="imei-input"
         error={showError ? 'IMEI düzgün deyil. Rəqəmləri yoxlayın.' : undefined}
         hint={MOCK_MODE ? 'Sınaq üçün: 490154203237518' : undefined} />
+      <View style={{ marginTop: 16 }}>
+        <Field label="Batareya sağlamlığı, % (istəyə görə)" value={battery} onChangeText={(t) => setBattery(t.replace(/\D/g, '').slice(0, 3))}
+          keyboardType="number-pad" placeholder="Məs: 89" hint="iPhone: Ayarlar › Batareya › Batareya sağlamlığı. Elanda alıcıya göstərilir." testID="battery-input" />
+      </View>
 
       {state === 'failed' ? (
         <View style={[styles.result, { backgroundColor: colors.bg.muted }]}>
           <Text variant="title">Yoxlama keçmədi</Text>
-          <Text variant="caption" color={colors.text.secondary}>Elan “IMEI yoxlanılıb” nişanı olmadan dərc olundu. Komandamız əl ilə yoxlayacaq.</Text>
+          <Text variant="caption" color={colors.text.secondary}>Elan “IMEI yoxlanılıb” nişanı olmadan dərc olundu və ya gizlədildi. Komandamız əl ilə yoxlayacaq.</Text>
         </View>
       ) : null}
       {state === 'passed' ? (
@@ -81,7 +77,7 @@ export default function ImeiScreen() {
             <ShieldCheck size={22} color={colors.brand.emerald} strokeWidth={1.8} />
             <Text variant="title" color={colors.brand.emerald}>Yoxlama keçdi</Text>
           </View>
-          {(draft.form ? [`${title} · model uyğundur`, 'IMEI formatı düzgündür (sınaq yoxlaması)'] : results).map((r) => (
+          {(draft.form ? [`${title} · model uyğundur`, MOCK_MODE ? 'IMEI formatı düzgündür (sınaq yoxlaması)' : 'Oğurluq və blok bazalarında yoxdur'] : results).map((r) => (
             <View key={r} style={styles.row}>
               <View style={styles.ok}><Check size={12} color={colors.text.inverse} strokeWidth={3} /></View>
               <Text variant="body" style={{ flex: 1 }}>{r}</Text>

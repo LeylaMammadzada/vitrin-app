@@ -11,6 +11,9 @@ import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { SessionProvider, useSession } from '@/store/session';
 import { usePushNotifications } from '@/services/push';
 import { colors } from '@/theme';
+import { track } from '@/services/analytics';
+
+track('app_open');
 
 export default function RootLayout() {
   const [loaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Fraunces_600SemiBold });
@@ -29,6 +32,7 @@ export default function RootLayout() {
           <Stack.Screen name="product/[id]" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="account-delete" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="order/scan" options={{ presentation: 'modal' }} />
         </Stack>
       </SessionProvider>
     </SafeAreaProvider>

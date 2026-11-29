@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vitrin · Instagram</title>
+<style>
+:root{--bg:#FAF8F5;--ink:#16181D;--muted:#5B6170;--accent:#0E5E4E}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#F1EEE9;--muted:#A3A9B5;--accent:#4FBF9F}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:16px;text-align:center}
+a{color:var(--accent);font-weight:600}p{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Vitrin-ə qayıdırıq…</h1>
+  <p id="msg">Instagram hesabınız qoşulur. Tətbiq açılmasa, aşağıdakı düyməyə basın.</p>
+  <p><a id="open" href="vitrin://instagram">Tətbiqi aç</a></p>
+</main>
+<script>
+  // Instagram OAuth yönləndirməsi: ?code=...  →  vitrin://instagram?code=...
+  // (Instagram yalnız https redirect qəbul edir; kod tətbiqdə serverə ötürülür, burada heç yerə göndərilmir.)
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var target = 'vitrin://instagram';
+    if (q.get('code')) target += '?code=' + encodeURIComponent(q.get('code').replace(/#_$/, ''));
+    else if (q.get('error')) {
+      target += '?error=' + encodeURIComponent(q.get('error'));
+      document.getElementById('msg').textContent = 'Qoşulma ləğv edildi. Tətbiqə qayıdıb yenidən cəhd edin.';
+    }
+    document.getElementById('open').href = target;
+    location.replace(target);
+  })();
+</script>
+</body>
+</html>

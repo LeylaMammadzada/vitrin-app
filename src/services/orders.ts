@@ -44,6 +44,8 @@ export type Order = {
   deliveredAt?: string;
   completedAt?: string;
   createdAt: string;
+  courierStatus?: string;
+  courierRef?: string;
 };
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
@@ -61,6 +63,7 @@ type Row = {
   id: string; number: string; listing_id: string; buyer_id: string; seller_id: string; amount: number; delivery_fee: number;
   delivery: 'courier' | 'meetup'; address: string | null; pay_method: 'card' | 'installment'; status: OrderStatus;
   paid_at: string | null; shipped_at: string | null; delivered_at: string | null; completed_at: string | null; created_at: string;
+  courier_status?: string | null; courier_ref?: string | null;
   listing?: { title: string; photos: string[] } | null;
 };
 
@@ -75,6 +78,7 @@ function toOrder(r: Row, uid: string): Order {
     delivery: r.delivery, address: r.address ?? undefined, payMethod: r.pay_method, status: r.status,
     paidAt: r.paid_at ?? undefined, shippedAt: r.shipped_at ?? undefined, deliveredAt: r.delivered_at ?? undefined,
     completedAt: r.completed_at ?? undefined, createdAt: r.created_at,
+    courierStatus: r.courier_status ?? undefined, courierRef: r.courier_ref ?? undefined,
   };
 }
 
@@ -141,6 +145,11 @@ export async function markShipped(id: string) {
 }
 
 /** Alıcı qəbul etdi → escrow satıcıya buraxılır */
+/** Yalnız mock rejim: görüşdə QR təsdiqi → "Çatdırıldı" (real rejimdə confirm_handover RPC edir) */
+export function mockMarkDelivered(id: string) {
+  if (mockOrders.has(id)) mockSet(id, { status: 'delivered', shippedAt: nowIso(), deliveredAt: nowIso() });
+}
+
 export async function confirmOrder(id: string) {
   if (!LIVE) return mockSet(id, { status: 'completed', completedAt: nowIso(), deliveredAt: nowIso() });
   await money(pay.confirmOrder(id));

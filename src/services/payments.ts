@@ -13,6 +13,7 @@ import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
 import { callFunction } from './functions';
 import type { OrderStatus } from '../../supabase/functions/_shared/escrow';
+import { track } from './analytics';
 
 export { canTransition, isFundsHeld, isFinal, TRANSITIONS } from '../../supabase/functions/_shared/escrow';
 export type { OrderStatus } from '../../supabase/functions/_shared/escrow';
@@ -57,6 +58,7 @@ async function orderStatus(orderId: string): Promise<OrderStatus | null> {
  * (bankın webhook-u bir neçə saniyə gecikə bilər — 10 saniyəyə qədər gözləyirik).
  */
 export async function payOrder(orderId: string): Promise<PayResult> {
+  track('checkout_started');
   const r = await run('checkout', orderId, {}, () => rpc('mock_pay_order', { p_order: orderId }, 'paid_escrow'), 'paid_escrow');
   if (!r.ok || !r.checkoutUrl) return r;
   await WebBrowser.openAuthSessionAsync(r.checkoutUrl, Linking.createURL(`/order/${orderId}`));

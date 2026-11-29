@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useDB } from '../data/api';
-import { LIVE } from '../data/supabase';
+import { LIVE, sb } from '../data/supabase';
 import { azn, timeAgo } from '../lib';
 import { PageHeader } from '../components/ui';
 import type { Page } from '../App';
@@ -67,6 +68,8 @@ export function Dashboard({ go }: { go: (p: Page) => void }) {
         </div>
       </section>
 
+      <Funnel />
+
       <section className="card">
         <h3>Son admin əməliyyatları</h3>
         <ul className="audit-mini">
@@ -88,5 +91,53 @@ function Kpi({ label, value, delta, hint }: { label: string; value: string; delt
       {delta && <span className="delta">{delta} əvvəlki 14 günə görə</span>}
       {hint && <span className="muted small">{hint}</span>}
     </div>
+  );
+}
+
+const FUNNEL: { step: string; label: string }[] = [
+  { step: 'app_open', label: 'Tətbiqi açdı' },
+  { step: 'signed_in', label: 'Daxil oldu' },
+  { step: 'kyc_started', label: 'KYC başladı' },
+  { step: 'listing_published', label: 'Elan dərc etdi' },
+  { step: 'listing_viewed', label: 'Elana baxdı' },
+  { step: 'checkout_started', label: 'Ödənişə keçdi' },
+  { step: 'order_completed', label: 'Sifarişi qəbul etdi' },
+];
+const DEMO_FUNNEL: Record<string, number> = {
+  app_open: 1840, signed_in: 920, kyc_started: 140, listing_published: 96, listing_viewed: 1310, checkout_started: 88, order_completed: 61,
+};
+
+/** Analitika: son 30 gün, hər addımda unikal istifadəçi (admin_funnel RPC) */
+function Funnel() {
+  const [rows, setRows] = useState<Record<string, number> | null>(LIVE ? null : DEMO_FUNNEL);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!LIVE) return;
+    sb().rpc('admin_funnel', { p_days: 30 }).then(({ data, error }) => {
+      if (error) { setErr(error.message.includes('admin_funnel') ? 'Analitika miqrasiyası (20261129100000) hələ işlədilməyib' : error.message); return; }
+      setRows(Object.fromEntries((data as { step: string; users: number }[]).map((r) => [r.step, Number(r.users)])));
+    });
+  }, []);
+  const top = Math.max(1, ...Object.values(rows ?? {}));
+  return (
+    <section className="card">
+      <h3>Funnel · son 30 gün</h3>
+      {err ? <p className="muted small">{err}</p> : !rows ? <p className="muted small">Yüklənir…</p> : (
+        <ul className="audit-mini">
+          {FUNNEL.map((f) => {
+            const n = rows[f.step] ?? 0;
+            return (
+              <li key={f.step} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ width: 170 }}>{f.label}</span>
+                <span style={{ flex: 1, height: 8, borderRadius: 4, background: 'var(--line, #e7e2da)', overflow: 'hidden' }}>
+                  <span style={{ display: 'block', height: '100%', width: `${(n / top) * 100}%`, background: 'var(--accent, #0e5e4e)' }} />
+                </span>
+                <b style={{ width: 56, textAlign: 'right' }}>{n}</b>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
