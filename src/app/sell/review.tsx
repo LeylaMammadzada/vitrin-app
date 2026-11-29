@@ -5,7 +5,9 @@ import { AlertTriangle, Sparkles } from 'lucide-react-native';
 import { Button, Chip, Field, NavBar, ProductImage, Screen, Text } from '@/components';
 import { CONDITIONS, Condition, mockAnalyze } from '@/services/listingAi';
 import { listingDraft, publishDraft, useListingDraft } from '@/store/listingDraft';
-import type { SectionSlug } from '@/data/mock';
+import { COMMISSION_PCT, formatPrice, sellerNet, type SectionSlug } from '@/data/mock';
+import { useAsync } from '@/hooks/useAsync';
+import { fetchCommissionPct } from '@/services/payments';
 import { useSession } from '@/store/session';
 import { colors, radius } from '@/theme';
 
@@ -48,6 +50,7 @@ export default function Review() {
   const kind = ai?.kind ?? draft.kindHint ?? 'clothing';
   const photos = (draft.processed?.length ? draft.processed : draft.photos).slice(0, 8);
   const priceNum = Number(price.replace(/\D/g, ''));
+  const pct = useAsync(fetchCommissionPct, []).data ?? COMMISSION_PCT;
   const valid = title.trim().length >= 3 && priceNum > 0;
 
   async function next() {
@@ -122,6 +125,11 @@ export default function Review() {
         <Field label="Qiymət, ₼" ai value={price} onChangeText={(t) => setPrice(t.replace(/\D/g, ''))} keyboardType="number-pad"
           hint={ai ? `Təxmini bazar: ${fmt(ai.priceMin)} – ${fmt(ai.priceMax)} ₼` : undefined}
           error={price && priceNum === 0 ? 'Qiymət 0 ola bilməz' : undefined} testID="field-price" />
+        {priceNum > 0 ? (
+          <Text variant="caption" color={colors.text.secondary} style={{ marginTop: -8 }} testID="seller-net">
+            Vitrin komissiyası {pct}% · sizə çatacaq {formatPrice(sellerNet(priceNum, pct))}
+          </Text>
+        ) : null}
         <Field label="Təsvir" ai value={description} onChangeText={setDescription} multiline />
       </View>
     </Screen>

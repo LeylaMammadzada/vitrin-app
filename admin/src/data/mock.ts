@@ -3,6 +3,9 @@ import type {
 } from './types';
 
 /** Demo hesablar. Real rejimdə Supabase Auth + admin_users cədvəli istifadə olunur. */
+/** Platforma komissiyası, % (Leyla 2026-11-29: 5%). Real dəyər bazada app_config.commission_pct */
+export const COMMISSION_PCT = 5;
+
 export const DEMO_ADMINS: (AdminUser & { password: string })[] = [
   { id: 'adm-1', email: 'admin@vitrin.az', password: 'vitrin2026', full_name: 'Leyla Məmmədzadə', role: 'admin', totp_enabled: true },
   { id: 'adm-2', email: 'moderator@vitrin.az', password: 'vitrin2026', full_name: 'Nigar Əliyeva', role: 'moderator', totp_enabled: true },
@@ -44,12 +47,12 @@ export const listings: Listing[] = [
 ];
 
 export const orders: Order[] = [
-  { id: 'VT-10482', listing_id: 'l6', buyer_id: 'u5', seller_id: 'u1', amount: 60, commission: 4.8, courier: 'Vitrin kuryer', status: 'completed', created_at: ago(80), updated_at: ago(60) },
-  { id: 'VT-10491', listing_id: 'l8', buyer_id: 'u9', seller_id: 'u1', amount: 110, commission: 8.8, courier: 'Vitrin kuryer', status: 'shipped', created_at: ago(20), updated_at: ago(10) },
-  { id: 'VT-10495', listing_id: 'l4', buyer_id: 'u5', seller_id: 'u2', amount: 1850, commission: 92.5, courier: 'Vitrin kuryer', status: 'disputed', created_at: ago(70), updated_at: ago(12) },
-  { id: 'VT-10497', listing_id: 'l3', buyer_id: 'u9', seller_id: 'u10', amount: 180, commission: 14.4, courier: 'Vitrin kuryer', status: 'disputed', created_at: ago(40), updated_at: ago(18) },
-  { id: 'VT-10501', listing_id: 'l2', buyer_id: 'u3', seller_id: 'u1', amount: 85, commission: 6.8, courier: 'Özü götürür', status: 'paid_escrow', created_at: ago(3), updated_at: ago(3) },
-  { id: 'VT-10502', listing_id: 'l7', buyer_id: 'u4', seller_id: 'u2', amount: 320, commission: 16, courier: 'Vitrin kuryer', status: 'delivered', created_at: ago(28), updated_at: ago(5) },
+  { id: 'VT-10482', listing_id: 'l6', buyer_id: 'u5', seller_id: 'u1', amount: 60, commission: 3, seller_payout: 57, courier: 'Vitrin kuryer', status: 'completed', created_at: ago(80), updated_at: ago(60) },
+  { id: 'VT-10491', listing_id: 'l8', buyer_id: 'u9', seller_id: 'u1', amount: 110, commission: 5.5, seller_payout: 104.5, courier: 'Vitrin kuryer', status: 'shipped', created_at: ago(20), updated_at: ago(10) },
+  { id: 'VT-10495', listing_id: 'l4', buyer_id: 'u5', seller_id: 'u2', amount: 1850, commission: 92.5, seller_payout: 1757.5, courier: 'Vitrin kuryer', status: 'disputed', created_at: ago(70), updated_at: ago(12) },
+  { id: 'VT-10497', listing_id: 'l3', buyer_id: 'u9', seller_id: 'u10', amount: 180, commission: 9, seller_payout: 171, courier: 'Vitrin kuryer', status: 'disputed', created_at: ago(40), updated_at: ago(18) },
+  { id: 'VT-10501', listing_id: 'l2', buyer_id: 'u3', seller_id: 'u1', amount: 85, commission: 4.25, seller_payout: 80.75, courier: 'Özü götürür', status: 'paid_escrow', created_at: ago(3), updated_at: ago(3) },
+  { id: 'VT-10502', listing_id: 'l7', buyer_id: 'u4', seller_id: 'u2', amount: 320, commission: 16, seller_payout: 304, courier: 'Vitrin kuryer', status: 'delivered', created_at: ago(28), updated_at: ago(5) },
 ];
 
 export const disputes: Dispute[] = [

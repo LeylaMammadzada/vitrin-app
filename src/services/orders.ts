@@ -35,6 +35,10 @@ export type Order = {
   amount: number;
   deliveryFee: number;
   total: number;
+  /** Platforma komissiyası (satıcıdan tutulur) */
+  commission: number;
+  /** Satıcıya çatacaq: amount − commission */
+  sellerPayout: number;
   delivery: 'courier' | 'meetup';
   address?: string;
   payMethod: 'card' | 'installment';
@@ -60,7 +64,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 type Row = {
-  id: string; number: string; listing_id: string; buyer_id: string; seller_id: string; amount: number; delivery_fee: number;
+  id: string; number: string; listing_id: string; buyer_id: string; seller_id: string; amount: number; delivery_fee: number; commission: number | null;
   delivery: 'courier' | 'meetup'; address: string | null; pay_method: 'card' | 'installment'; status: OrderStatus;
   paid_at: string | null; shipped_at: string | null; delivered_at: string | null; completed_at: string | null; created_at: string;
   courier_status?: string | null; courier_ref?: string | null;
@@ -75,6 +79,7 @@ function toOrder(r: Row, uid: string): Order {
     photoUrl: r.listing?.photos?.[0] ? photoUrl(r.listing.photos[0]) : undefined, tint: tintFor(r.listing_id),
     buyerId: r.buyer_id, sellerId: r.seller_id, role: r.buyer_id === uid ? 'buyer' : 'seller',
     amount: Number(r.amount), deliveryFee: Number(r.delivery_fee), total: Number(r.amount) + Number(r.delivery_fee),
+    commission: Number(r.commission ?? 0), sellerPayout: Math.max(0, Math.round((Number(r.amount) - Number(r.commission ?? 0)) * 100) / 100),
     delivery: r.delivery, address: r.address ?? undefined, payMethod: r.pay_method, status: r.status,
     paidAt: r.paid_at ?? undefined, shippedAt: r.shipped_at ?? undefined, deliveredAt: r.delivered_at ?? undefined,
     completedAt: r.completed_at ?? undefined, createdAt: r.created_at,
@@ -103,6 +108,7 @@ export async function createOrder(listingId: string, delivery: Order['delivery']
     const o: Order = {
       id: `o${mockOrders.size + 1}`, number: `VT-${10001 + mockOrders.size}`, listingId: p.id, title: p.title, tint: p.tint,
       buyerId: 'mock-user-1', sellerId: p.seller, role: 'buyer', amount: p.price, deliveryFee: fee, total: p.price + fee,
+      commission: mock.commissionOf(p.price), sellerPayout: mock.sellerNet(p.price),
       delivery, address, payMethod, status: 'pending_payment', createdAt: nowIso(),
     };
     mockOrders.set(o.id, o);

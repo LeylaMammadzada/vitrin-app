@@ -121,4 +121,17 @@ export const installment = (price: number, months = 12) => Math.ceil(price / mon
 
 export const DELIVERY_FEE = 7;
 
-export const formatPrice = (azn: number) => `${azn.toLocaleString('az-AZ').replace(/,/g, ' ')} ₼`;
+/** Platforma komissiyası, % (satıcıdan tutulur, alıcı əlavə ödəmir). Real dəyər: app_config.commission_pct */
+export const COMMISSION_PCT = 5;
+/** Komissiya məbləği (qəpiyə yuvarlaq) */
+export const commissionOf = (price: number, pct = COMMISSION_PCT) => Math.round(price * pct) / 100;
+/** Satıcıya çatacaq məbləğ = qiymət − komissiya */
+export const sellerNet = (price: number, pct = COMMISSION_PCT) => Math.max(0, Math.round((price - commissionOf(price, pct)) * 100) / 100);
+
+/** 1850 → "1 850 ₼", 47.5 → "47,50 ₼" (qəpik yalnız varsa) */
+export const formatPrice = (azn: number) => {
+  const cents = Math.round(azn * 100);
+  const int = Math.trunc(Math.abs(cents) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const frac = Math.abs(cents) % 100;
+  return `${cents < 0 ? '−' : ''}${int}${frac ? `,${String(frac).padStart(2, '0')}` : ''} ₼`;
+};

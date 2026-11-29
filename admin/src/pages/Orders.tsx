@@ -101,11 +101,11 @@ export function Orders({ me }: { me: AdminUser }) {
         return (
           <ReasonDialog
             title={toSeller ? 'Pulu satıcıya burax' : 'Pulu alıcıya qaytar'}
-            confirmLabel={toSeller ? `${azn(o.amount - o.commission)} burax` : `${azn(o.amount)} qaytar`}
+            confirmLabel={toSeller ? `${azn(o.seller_payout)} burax` : `${azn(o.amount)} qaytar`}
             danger={!toSeller}
             message={<>
               <p><b>Bu əməliyyat geri qaytarıla bilməz.</b> Bank tərəfdaşına köçürmə əmri göndəriləcək.</p>
-              <p className="small muted">{toSeller ? `Satıcıya ${azn(o.amount - o.commission)} (komissiya ${azn(o.commission)} çıxılır).` : `Alıcıya tam məbləğ ${azn(o.amount)} qaytarılır, satıcının reytinqinə qeyd düşür.`}</p>
+              <p className="small muted">{toSeller ? `Satıcıya ${azn(o.seller_payout)} (komissiya ${azn(o.commission)} çıxılır).` : `Alıcıya tam məbləğ ${azn(o.amount)} qaytarılır, satıcının reytinqinə qeyd düşür.`}</p>
             </>}
             placeholder="Qərarın izahı: hansı sübutlara baxıldı…"
             onConfirm={(r) => resolveDispute(action.id, action.outcome, r)} onClose={() => setAction(null)} />

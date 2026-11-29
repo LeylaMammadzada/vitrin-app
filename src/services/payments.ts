@@ -8,6 +8,7 @@
  *
  * Pulu platforma saxlamır: escrow bank tərəfindədir. Vəziyyət maşını: supabase/functions/_shared/escrow.ts
  */
+import { COMMISSION_PCT } from '@/data/mock';
 import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { supabase } from './supabase';
@@ -88,7 +89,8 @@ export const openDispute = (orderId: string, reason: DisputeReason, message: str
 
 /** Komissiya faizi (app_config.commission_pct) — satıcı panelində "sizə çatacaq" hesabı üçün */
 export async function fetchCommissionPct(): Promise<number> {
-  if (!supabase) return 0;
+  if (!supabase) return COMMISSION_PCT;
   const { data } = await supabase.from('app_config').select('value').eq('key', 'commission_pct').maybeSingle();
-  return Number(data?.value ?? 0) || 0;
+  const v = Number(data?.value);
+  return Number.isFinite(v) && data?.value != null ? v : COMMISSION_PCT;
 }

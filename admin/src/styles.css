@@ -72,7 +72,7 @@ nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: auto; 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .cards.wide { grid-template-columns: 1fr; }
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 14px; }
 .kpi { display: flex; flex-direction: column; gap: 4px; }
 .kpi strong { font-family: Fraunces, serif; font-size: 26px; font-weight: 600; }
 .delta { color: var(--success); font-size: 12.5px; }

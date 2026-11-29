@@ -54,7 +54,9 @@ Miqrasiya: `migrations/20261128220000_kyc_payments_push.sql` (marketplace miqras
   başqa yolla dəyişməyə imkan vermir. Pulu platforma saxlamır — bankda bloklanır (hold/escrow).
   Vəziyyət maşını: `functions/_shared/escrow.ts` (= SQL `escrow_can_transition`). Yeni bank: `functions/_shared/payments/`
   altında `PaymentProvider` interfeysini doldurmaq (şablon: `hosted.ts`).
-- **Komissiya:** `update public.app_config set value = '5' where key = 'commission_pct';` (faiz, satıcıdan tutulur).
+- **Komissiya: 5%** (`20261129100000_commission_5pct.sql`). Satıcıdan tutulur, alıcı yalnız qiymət + çatdırılma ödəyir.
+  `create_order` `orders.commission`-u yazır, `payments` funksiyası satıcıya `qiymət − komissiya` buraxır.
+  Faizi dəyişmək: `update public.app_config set value = '7' where key = 'commission_pct';` (yeni sifarişlərə aid olur).
 - **Push:** hadisə → trigger → `notifications` cədvəli → Database Webhook → `push-send` → Expo Push API.
   Yeni mesaj, sifariş statusu, KYC nəticəsi. App-da "Profil → Bildirişlər" ekranı.
 

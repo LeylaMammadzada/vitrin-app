@@ -1,5 +1,5 @@
 import { looksSensitive } from '@/data/chats';
-import { DELIVERY_FEE, findSeller, formatPrice, installment, products, sellers } from '@/data/mock';
+import { COMMISSION_PCT, commissionOf, DELIVERY_FEE, findSeller, sellerNet, formatPrice, installment, products, sellers } from '@/data/mock';
 
 describe('qiymət', () => {
   it('manatla formatlayır', () => {
@@ -52,5 +52,19 @@ describe('çatda həssas məlumat xəbərdarlığı (anti-fraud)', () => {
 
   it.each(['Salam, ölçü M var?', 'Sabah görüşək', 'Qiymət 85 manat'])('"%s" normal mesajdır', (t) => {
     expect(looksSensitive(t)).toBe(false);
+  });
+});
+
+describe('commission', () => {
+  it('is 5% and taken from the seller', () => {
+    expect(COMMISSION_PCT).toBe(5);
+    expect(commissionOf(100)).toBe(5);
+    expect(commissionOf(85)).toBe(4.25);
+    expect(sellerNet(1850)).toBe(1757.5);
+  });
+  it('formats kopecks', () => {
+    expect(formatPrice(1757.5)).toBe('1 757,50 ₼');
+    expect(formatPrice(4.25)).toBe('4,25 ₼');
+    expect(formatPrice(1850)).toBe('1 850 ₼');
   });
 });
