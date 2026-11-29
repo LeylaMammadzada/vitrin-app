@@ -73,7 +73,7 @@ export type Seller = {
 export type Blogger = { id: string; handle: string; name?: string; followers: string; tint: [string, string]; avatarUrl?: string };
 
 export const sections: { slug: SectionSlug; title: string; subtitle: string; bg: string; icon: 'tag' | 'store' | 'hand' | 'star' }[] = [
-  { slug: 'second-hand', title: '2-ci əl', subtitle: 'Yoxlanılmış ikinci əl', bg: '#E6EEEA', icon: 'tag' },
+  { slug: 'second-hand', title: '2-ci əl', subtitle: 'Yoxlanılmış ikinci əl', bg: '#EFE9DF', icon: 'tag' },
   { slug: 'mall', title: 'Mağazalar', subtitle: 'Yerli butiklər · yeni', bg: '#F3EBDD', icon: 'store' },
   { slug: 'handmade', title: 'Handmade', subtitle: 'Bakı ustalarından', bg: '#F2E7E3', icon: 'hand' },
   { slug: 'bloggers', title: 'Bloggerlər', subtitle: 'Blogger qarderobları', bg: '#ECE8E1', icon: 'star' },
@@ -83,7 +83,7 @@ export const categories = ['Hamısı', 'Qadın', 'Kişi', 'Uşaq', 'Ev', 'Texnik
 
 export const T = {
   sand: ['#E9D3B5', '#F3ECE3'] as [string, string],
-  sage: ['#B9D3C4', '#EEF2EE'] as [string, string],
+  sage: ['#D9C3A0', '#F4EDE2'] as [string, string],
   rose: ['#E8C3C6', '#F6EDEC'] as [string, string],
   sky: ['#B7C3DD', '#EEEFF3'] as [string, string],
   stone: ['#D6CFC6', '#F2EFEA'] as [string, string],

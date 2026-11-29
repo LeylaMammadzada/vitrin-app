@@ -46,6 +46,11 @@ jobs:
       - name: Paketlər
         run: npm ci
 
+      - name: Versiya (hər yığım yeni versionCode alır ki, telefon köhnəni yeniləsin)
+        run: |
+          node -e "const f='app.json',j=require('./'+f);j.expo.android.versionCode=${{ github.run_number }};j.expo.extra=Object.assign({},j.expo.extra,{build:'${{ github.run_number }}',commit:process.argv[1]});require('fs').writeFileSync(f,JSON.stringify(j,null,2))" "$(git rev-parse --short HEAD)"
+          grep -n versionCode app.json
+
       - name: Android layihəsini yarat (CNG)
         run: npx expo prebuild --platform android --no-install --clean
 

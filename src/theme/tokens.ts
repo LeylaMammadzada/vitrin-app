@@ -8,8 +8,9 @@ export const colors = {
     ink: '#121115',
     inkSoft: '#2A2830',
     ivory: '#F7F3EC',
-    emerald: '#0F5A4A',
-    emeraldSoft: '#E4EFEA',
+    /** Tarixi ad: aksent artıq yaşıl deyil — brendin tünd qızılısı (ikonla uyğun) */
+    emerald: '#8A6B3F',
+    emeraldSoft: '#F3EBDD',
     gold: '#A8875A',
     goldDeep: '#8A6B3F',
     goldSoft: '#F3EBDD',
@@ -33,7 +34,7 @@ export const colors = {
     strong: '#CFC5B6',
   },
   status: {
-    success: '#1F7A55',
+    success: '#8A6B3F',
     warning: '#B7791F',
     danger: '#B4343A',
     info: '#2F5FBF',
