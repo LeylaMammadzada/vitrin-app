@@ -3,7 +3,7 @@ name: API probe
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/api-probe.mjs', '.github/workflows/api-probe.yml']
+    paths: ['scripts/api-probe.mjs', 'scripts/seed-photo-ids.txt', '.github/workflows/api-probe.yml']
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -12,3 +12,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: set -a; . ./.env; set +a; node scripts/api-probe.mjs
+      - name: Nümunə şəkilləri yoxla (Unsplash)
+        run: |
+          while read id; do [ -z "$id" ] && continue; c=$(curl -s -o /dev/null -w "%{http_code}" "https://images.unsplash.com/photo-$id?w=200"); echo "PHOTO $id $c"; done < scripts/seed-photo-ids.txt
