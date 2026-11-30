@@ -11,7 +11,7 @@ import { useSession } from '@/store/session';
 import { Badge, Button, ProductImage, Screen, Text, Wordmark } from '@/components';
 import { colors, radius } from '@/theme';
 
-const ph = (id: string) => `https://images.unsplash.com/photo-${id}?w=600&q=75&auto=format&fit=crop`;
+const ph = (id: string) => `https://images.unsplash.com/photo-${id}?w=600&q=75&fit=crop&fm=jpg`;
 
 /** 01 · Xoş gəldiniz */
 export default function Welcome() {

@@ -11,7 +11,7 @@ create or replace function pg_temp.sid(k text) returns uuid language sql immutab
           substr(md5('vitrin-seed:' || k), 21, 12))::uuid
 $$;
 create or replace function pg_temp.img(id text) returns text language sql immutable as $$
-  select 'https://images.unsplash.com/photo-' || id || '?w=1000&q=80&auto=format&fit=crop'
+  select 'https://images.unsplash.com/photo-' || id || '?w=1000&q=80&fit=crop&fm=jpg'
 $$;
 
 insert into auth.users (instance_id, id, aud, role, phone, phone_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,

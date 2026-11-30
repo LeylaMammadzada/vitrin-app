@@ -1,4 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { safeImageUrl } from '@/utils/imageUrl';
 import { router } from 'expo-router';
 import { Bell, Camera, Hand, Search, Star, Store, Tag } from 'lucide-react-native';
 import { Avatar, EscrowBanner, IconButton, LoadState, ProductCard, ProductGrid, Screen, SectionHeader, Text, Wordmark } from '@/components';
@@ -70,7 +71,7 @@ export default function Home() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hScroll} contentContainerStyle={styles.shopRow}>
           {shops.map((s) => (
             <Pressable key={s.id} style={styles.shopCard} testID={`shop-${s.handle}`} onPress={() => openStore(s.handle)}>
-              {s.bannerUrl ? <Image source={{ uri: s.bannerUrl }} style={styles.shopBanner} /> : <View style={[styles.shopBanner, { backgroundColor: s.tint[0] }]} />}
+              {s.bannerUrl ? <Image source={{ uri: safeImageUrl(s.bannerUrl) }} style={styles.shopBanner} /> : <View style={[styles.shopBanner, { backgroundColor: s.tint[0] }]} />}
               <View style={styles.shopShade} />
               <View style={styles.shopInfo}>
                 <Avatar name={s.name} uri={s.avatarUrl} size={40} />

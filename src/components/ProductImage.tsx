@@ -1,4 +1,5 @@
 import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { safeImageUrl } from '@/utils/imageUrl';
 import { Image as ImageIcon } from 'lucide-react-native';
 import { radius } from '@/theme';
 
@@ -9,7 +10,7 @@ export function ProductImage({ tint, style, iconSize = 28, uri }: { tint: [strin
   return (
     <View style={[styles.wrap, { backgroundColor: tint[1] }, style]}>
       {uri ? (
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={{ uri: safeImageUrl(uri) }} style={StyleSheet.absoluteFill} resizeMode="cover" />
       ) : (
         <>
           <View style={[styles.glow, { backgroundColor: tint[0] }]} />

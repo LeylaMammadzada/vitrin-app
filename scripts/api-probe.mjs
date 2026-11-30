@@ -50,3 +50,17 @@ if (tok) {
 const oa = await fetch(`${URL_}/rest/v1/`, { headers: H(tok) });
 const spec = await oa.json().catch(() => ({}));
 console.log('OPENAPI paths:', Object.keys(spec.paths ?? {}).join(' '));
+
+// Şəkillər: bazadakı real foto URL-ləri Android (OkHttp/Fresco) kimi yüklənirmi?
+{
+  const rows = await (await fetch(`${URL_}/rest/v1/listings?select=photos&status=eq.active&limit=6`, { headers: H(null) })).json().catch(() => []);
+  const urls = (Array.isArray(rows) ? rows : []).flatMap((r) => (r.photos ?? []).slice(0, 1));
+  console.log('[img] sample photos:', urls.slice(0, 3));
+  for (const u0 of urls.slice(0, 4)) {
+    const u = /^https?:/.test(u0) ? u0 : `${URL_}/storage/v1/object/public/listing-photos/${u0}`;
+    for (const accept of [undefined, 'image/webp,image/avif,image/*', 'image/avif,image/webp,*/*']) {
+      const r = await fetch(u, { headers: { 'User-Agent': 'okhttp/4.12.0', ...(accept ? { Accept: accept } : {}) } });
+      console.log(`[img] ${r.status} ${r.headers.get('content-type')} accept=${accept ?? '-'} ${u.slice(0, 90)}`);
+    }
+  }
+}

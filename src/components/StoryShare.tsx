@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { safeImageUrl } from '@/utils/imageUrl';
 import { Image, Modal, Pressable, Share, StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Sharing from 'expo-sharing';
@@ -61,7 +62,7 @@ export function StoryShare({ product, visible, onClose }: { product: Product; vi
 
           {/* Story kartı (9:16) — şəkli çəkilən hissə */}
           <View ref={card as never} collapsable={false} style={styles.story}>
-            {product.photoUrls?.[0] ? <Image source={{ uri: product.photoUrls[0] }} style={styles.storyImg} resizeMode="cover" /> : <View style={[styles.storyImg, { backgroundColor: product.tint[0] }]} />}
+            {product.photoUrls?.[0] ? <Image source={{ uri: safeImageUrl(product.photoUrls[0]) }} style={styles.storyImg} resizeMode="cover" /> : <View style={[styles.storyImg, { backgroundColor: product.tint[0] }]} />}
             <View style={styles.storyShade} />
             <View style={styles.storyTop}><Wordmark tone="ivory" height={30} /></View>
             <View style={styles.storyBottom}>

@@ -2,6 +2,7 @@
  * Elanlar: lent, axtarış/filtr, detal, satıcı mağazası, yeni elan (şəkillər Supabase Storage-a).
  * LIVE=false olanda data/mock.ts istifadə olunur.
  */
+import { safeImageUrl } from '@/utils/imageUrl';
 import * as mock from '@/data/mock';
 import type { Blogger, Product, SectionSlug, Seller } from '@/data/mock';
 import type { StdPhoto } from './photos';
@@ -35,7 +36,7 @@ export type ListingRow = {
 const SELECT = '*, seller:profiles!listings_seller_id_fkey(id, full_name, handle, kyc_status, is_blogger, district, avatar_url, is_shop, shop_name)';
 
 export function photoUrl(path: string) {
-  if (/^https?:|^data:/.test(path)) return path;
+  if (/^https?:|^data:/.test(path)) return safeImageUrl(path) ?? path;
   return db().storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
