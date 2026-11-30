@@ -29,5 +29,7 @@ if [ $RC -ne 0 ]; then
 fi
 kill $LOGPID 2>/dev/null
 grep -n -E "FATAL EXCEPTION|E AndroidRuntime|E/AndroidRuntime|ReactNativeJS.*(Error|Exception|Warning)|E ReactNativeJS|E/ReactNativeJS|SIGSEGV|libc .*Fatal|Process az.vitrin.app .*died|ANR in" logcat.txt | head -120 > crash-after-e2e.txt || true
+grep -E "vitrin-img" logcat.txt | cut -c1-400 | head -40 > img.txt || true
+echo "===== img.txt ====="; cat img.txt
 echo "===== crash-after-e2e.txt ====="; cut -c1-400 crash-after-e2e.txt
 exit $RC
