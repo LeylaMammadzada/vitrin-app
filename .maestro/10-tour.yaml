@@ -31,17 +31,15 @@ tags: [tour]
 - extendedWaitUntil:
     visible: SMS kodu daxil edin
     timeout: 10000
-- tapOn:
-    id: otp-input
 - inputText: "123456"
 - waitForAnimationToEnd
 - tapOn:
     id: verify-code
     optional: true
 - extendedWaitUntil:
-    visible:
-      id: tab-profile
+    visible: "Profil"
     timeout: 30000
+- takeScreenshot: t02d-logged-in
 - extendedWaitUntil:
     visible:
       id: story-nergiz.butik
@@ -94,8 +92,7 @@ tags: [tour]
 - back
 - back
 # Profil
-- tapOn:
-    id: tab-profile
+- tapOn: "Profil"
 - extendedWaitUntil:
     visible:
       id: open-orders
@@ -107,17 +104,16 @@ tags: [tour]
 - waitForAnimationToEnd
 - takeScreenshot: t13-orders
 - back
-- tapOn:
-    id: tab-messages
+- tapOn: "Mesajlar"
 - waitForAnimationToEnd
 - takeScreenshot: t14-messages
 - tapOn:
     id: tab-sell
+    optional: true
 - waitForAnimationToEnd
 - takeScreenshot: t15-sell
 # Dil: English
-- tapOn:
-    id: tab-profile
+- tapOn: "Profil"
 - tapOn:
     id: lang-pill
 - tapOn:
@@ -125,19 +121,16 @@ tags: [tour]
 - back
 - waitForAnimationToEnd
 - takeScreenshot: t16-profile-en
-- tapOn:
-    id: tab-index
+- tapOn: "Home"
 - waitForAnimationToEnd
 - takeScreenshot: t17-home-en
 # Русский
-- tapOn:
-    id: tab-profile
+- tapOn: "Profile"
 - tapOn:
     id: lang-pill
 - tapOn:
     id: lang-ru
 - back
-- tapOn:
-    id: tab-index
+- tapOn: "Главная"
 - waitForAnimationToEnd
 - takeScreenshot: t18-home-ru

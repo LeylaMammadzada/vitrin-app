@@ -22,7 +22,7 @@ create or replace function pg_temp.sid(k text) returns uuid language sql immutab
           substr(md5('vitrin-seed:' || k), 21, 12))::uuid
 $$;
 create or replace function pg_temp.img(id text) returns text language sql immutable as $$
-  select 'https://images.unsplash.com/photo-' || id || '?w=1000&q=80&auto=format&fit=crop'
+  select 'https://images.unsplash.com/photo-' || id || '?w=1000&q=80&fit=crop&fm=jpg'
 $$;
 
 -- ---------- 1) İstifadəçilər (auth.users → profil trigger ilə yaranır) ----------

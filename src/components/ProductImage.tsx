@@ -1,6 +1,14 @@
 import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { safeImageUrl } from '@/utils/imageUrl';
 import { Image as ImageIcon } from 'lucide-react-native';
 import { radius } from '@/theme';
+
+const seen = new Set<string>();
+/** Diaqnostika: hər URL üçün bir dəfə logcat-a (ReactNativeJS) yazır. */
+function logImg(kind: 'ok' | 'error', uri: string, err?: unknown) {
+  const k = kind + uri; if (seen.has(k) || seen.size > 40) return; seen.add(k);
+  console.log(`[vitrin-img] ${kind} ${safeImageUrl(uri)?.slice(0, 120)} ${err ? String(err).slice(0, 200) : ''}`);
+}
 
 /**
  * Elan şəkli. `uri` varsa real şəkil (Supabase Storage), yoxdursa iki tonlu yer tutucusu.
@@ -9,7 +17,8 @@ export function ProductImage({ tint, style, iconSize = 28, uri }: { tint: [strin
   return (
     <View style={[styles.wrap, { backgroundColor: tint[1] }, style]}>
       {uri ? (
-        <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        <Image source={{ uri: safeImageUrl(uri) }} style={StyleSheet.absoluteFill} resizeMode="cover"
+          onLoad={() => logImg('ok', uri)} onError={(e) => logImg('error', uri, e.nativeEvent?.error)} />
       ) : (
         <>
           <View style={[styles.glow, { backgroundColor: tint[0] }]} />

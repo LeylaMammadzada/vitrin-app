@@ -1,4 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native';
+import { safeImageUrl } from '@/utils/imageUrl';
 import { colors } from '@/theme';
 import { FoilRing } from './FoilRing';
 import { Text } from './Text';
@@ -7,7 +8,7 @@ import { Text } from './Text';
 export function Avatar({ name, size = 44, gold, tint, uri }: { name: string; size?: number; gold?: boolean; tint?: string; uri?: string | null }) {
   const face = (s: number) => (
     <View style={[styles.base, { width: s, height: s, borderRadius: s / 2, backgroundColor: tint ?? colors.brand.goldSoft }]}>
-      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
+      {uri ? <Image source={{ uri: safeImageUrl(uri) }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
         <Text raw variant={s > 56 ? 'h24' : 'title'} color={colors.brand.goldDeep}>{name.replace('@', '').trim()[0]?.toUpperCase()}</Text>
       )}
     </View>
